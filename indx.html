@@ -1,0 +1,2514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIAR Restaurant | Enterprise POS & Cloud ERP</title>
+<style>
+:root{
+  --bg:#f3f4f7;--panel:#ffffff;--ink:#14171f;--muted:#6b7280;--line:#e5e7eb;
+  --brand:#c81e3a;--brand-dark:#9f1229;--brand2:#fff1f3;
+  --green:#15803d;--green-bg:#dcfce7;--red:#b91c1c;--red-bg:#fee2e2;
+  --amber:#b45309;--amber-bg:#fef3c7;--blue:#1d4ed8;--blue-bg:#dbeafe;
+  --shadow:0 10px 28px rgba(17,24,39,.055);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.01em}
+
+/* APP LOCK / ROLE LOGIN OVERLAY */
+.lockscreen{position:fixed;inset:0;background:linear-gradient(145deg,#111319 0%,#1f2430 60%,#3b0d16 100%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;overflow-y:auto}
+.lockbox{background:#fff;border-radius:20px;padding:30px 26px;width:min(450px,100%);text-align:center;box-shadow:0 25px 70px rgba(0,0,0,.45)}
+.locklogo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#ef2346,#a30e27);color:#fff;font-size:30px;font-weight:900;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 10px 25px rgba(200,30,58,.4)}
+.lockbox h2{margin:0 0 6px;font-size:22px;font-weight:800}
+.lockbox p{margin:0 0 18px;color:var(--muted);font-size:13px}
+.role-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.role-card{border:2px solid #e5e7eb;background:#f9fafb;border-radius:15px;padding:18px 14px;cursor:pointer;transition:.18s;text-align:center}
+.role-card:hover{border-color:var(--brand);background:var(--brand2);transform:translateY(-2px)}
+.role-card .ricon{font-size:28px;margin-bottom:8px;display:block}
+.role-card b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.role-card small{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+.lockinput{width:100%;padding:12px 14px;font-size:16px;text-align:center;font-weight:800;border:2px solid #d1d5db;border-radius:12px;margin-bottom:11px}
+.lockinput.pin{letter-spacing:4px;font-size:18px}
+.lockinput.textlogin{letter-spacing:0;text-align:left;font-size:14px;font-weight:700}
+.lockinput:focus{outline:none;border-color:var(--brand)}
+.back-role-btn{background:none;border:0;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;margin-bottom:14px;display:inline-flex;align-items:center;gap:4px}
+.back-role-btn:hover{color:var(--ink)}
+
+.app{display:flex;min-height:100vh}
+.sidebar{width:268px;background:linear-gradient(180deg,#13161c 0%,#1a1e27 100%);color:#f9fafb;padding:24px 16px;display:flex;flex-direction:column;gap:22px;box-shadow:6px 0 28px rgba(0,0,0,.08)}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#ef2346,#a30e27);box-shadow:0 8px 20px rgba(200,30,58,.4);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
+.brand b{font-size:17px;letter-spacing:.04em;display:block}
+.brand small{display:block;color:#9ca3af;font-size:10px;letter-spacing:.09em;text-transform:uppercase;margin-top:2px}
+.navlabel{color:#6b7280;text-transform:uppercase;font-size:10px;letter-spacing:1.4px;font-weight:800;padding:0 11px;margin-bottom:6px}
+.nav{display:grid;gap:6px}
+.nav button{border:0;background:transparent;color:#d1d5db;text-align:left;padding:12px 13px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;display:flex;gap:12px;align-items:center;transition:.18s}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.active{background:linear-gradient(95deg,rgba(200,30,58,.28),rgba(200,30,58,.08));color:#fff;box-shadow:inset 3px 0 #f43f5e}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidefoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:15px 10px 2px;color:#9ca3af;font-size:11px;line-height:1.7}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}
+.topbar{height:74px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.02);gap:10px}
+.crumb{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{background:#ecfdf5;color:var(--green);border:1px solid #a7f3d0;padding:5px 10px;border-radius:20px;font-size:10px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+.pill.sync{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;cursor:pointer}
+.pill.ot{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.avatar{width:36px;height:36px;border-radius:50%;background:#181b22;color:#fff;display:grid;place-items:center;font-weight:750;font-size:12px}
+.content{padding:26px 28px;max-width:1660px;width:100%;margin:0 auto}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.pagehead h1{font-size:24px;margin:0 0 4px;letter-spacing:-.6px;font-weight:800}
+.sub{color:var(--muted);font-size:12.5px}
+.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-size:12.5px;box-shadow:0 4px 12px rgba(200,30,58,.2);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--brand-dark);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.secondary{background:#eef0f4;color:#374151;box-shadow:none}
+.btn.secondary:hover{background:#e2e5ec}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid #f3c6ce;box-shadow:none}
+.btn.ghost:hover{background:var(--brand2)}
+.btn.danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca;box-shadow:none}
+.btn.danger:hover{background:#fee2e2}
+.btn.success{background:var(--green);box-shadow:0 4px 12px rgba(21,128,61,.2)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 12px rgba(29,78,216,.2)}
+.btn.sm{padding:6px 10px;font-size:11.5px;border-radius:7px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow)}
+.statlabel{color:var(--muted);font-size:11.5px;font-weight:650}
+.statvalue{font-size:25px;font-weight:800;margin:8px 0 4px;letter-spacing:-.8px}
+.statnote{font-size:11px;color:var(--muted)}
+.staticon{float:right;width:40px;height:40px;border-radius:12px;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-size:18px}
+.cols{grid-template-columns:1.45fr 1fr}
+.cardtitle{font-weight:800;font-size:14px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rowline{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:12px;font-size:12.5px}
+.rowline:last-child{border:0}
+.muted{color:var(--muted)}
+.tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:12px 15px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}
+th{color:#6b7280;background:#f9fafb;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:750}
+tbody tr:hover{background:#fffafb}
+tr:last-child td{border:0}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:750;background:#f3f4f6;color:#4b5563}
+.tag.green{background:var(--green-bg);color:var(--green)}
+.tag.orange{background:var(--amber-bg);color:var(--amber)}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.blue{background:var(--blue-bg);color:var(--blue)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.input,select,textarea{border:1px solid #d1d5db;border-radius:9px;padding:9px 12px;background:#fff;color:var(--ink);font:inherit;font-size:12.5px;min-width:0}
+.input:focus,select:focus,textarea:focus{outline:2px solid rgba(200,30,58,.18);border-color:var(--brand)}
+.toolbar .input{min-width:210px}
+.poslayout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:18px;align-items:start}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product{border:1px solid var(--line);background:#fff;border-radius:13px;padding:15px;text-align:left;cursor:pointer;transition:.16s;position:relative;user-select:none}
+.product:hover{border-color:#fda4af;box-shadow:0 8px 20px rgba(200,30,58,.09);transform:translateY(-2px)}
+.product.selected{border:2px solid var(--brand);background:#fff8f9}
+.qty-badge{position:absolute;top:10px;right:10px;background:var(--brand);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;box-shadow:0 4px 10px rgba(200,30,58,.35)}
+.product .emoji{font-size:26px;margin-bottom:8px}
+.product b{display:block;font-size:13px;margin-bottom:2px}
+.product small{color:var(--muted);font-size:11px;display:block}
+.cartline{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}
+.cartline-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-note-input{width:100%;margin-top:6px;padding:6px 9px;font-size:11.5px;border:1px dashed #cbd5e1;border-radius:7px;background:#f8fafc}
+.item-note-input:focus{outline:none;border-color:var(--brand);background:#fff}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{border:0;background:#eef0f4;border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:800}
+.qty button:hover{background:#dfe3eb}
+.total{font-size:22px;font-weight:800;color:var(--brand)}
+.empty{text-align:center;padding:28px;color:var(--muted);font-size:12.5px}
+.modalback{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:#fff;border-radius:16px;padding:24px;width:min(560px,100%);max-height:92vh;overflow-y:auto;box-shadow:0 25px 75px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 14px;font-size:18px;font-weight:800}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;color:#4b5563;font-weight:700}
+.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap}
+.tabbtn{border:1px solid var(--line);background:#fff;color:#4b5563;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
+.tabbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.staff-photo{width:48px;height:48px;border-radius:12px;object-fit:cover;border:2px solid #e5e7eb;background:#f3f4f6;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#6b7280;font-size:14px;flex-shrink:0}
+.staff-cell{display:flex;align-items:center;gap:11px}
+.cust-box{background:#f9fafb;border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0;display:grid;gap:9px}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+.bank-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+.bank-card small{color:var(--muted);font-size:11px;font-weight:700;display:block}
+.bank-card b{font-size:19px;color:var(--ink);display:block;margin-top:4px}
+.note-pill{display:inline-block;background:#fef9c3;color:#854d0e;border:1px solid #fde047;padding:3px 8px;border-radius:6px;font-size:11px;margin-top:4px}
+
+/* ORDER TAKER RESTRICTED MODE */
+body.ordertaker-mode .sidebar,
+body.ordertaker-mode #financeNavBtn,
+body.ordertaker-mode #settingsNavBtn,
+body.ordertaker-mode #inventoryNavBtn,
+body.ordertaker-mode #menuNavBtn,
+body.ordertaker-mode #staffNavBtn,
+body.ordertaker-mode #dashboardNavBtn {display:none !important}
+body.ordertaker-mode .content {max-width:1360px}
+
+@media(max-width:1050px){.sidebar{width:220px}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.poslayout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.app{display:block}.sidebar{width:100%;padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto}.navlabel,.sidefoot{display:none}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.topbar{height:auto;min-height:58px;padding:10px 14px;flex-wrap:wrap}.content{padding:16px 12px}.stats{grid-template-columns:1fr 1fr;gap:9px}.statvalue{font-size:19px}.products{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.role-choice-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- APP STARTUP 2-OPTION LOGIN GATEWAY -->
+<div class="lockscreen" id="appLockScreen">
+  <div class="lockbox">
+    <div class="locklogo">T</div>
+    <h2>TIAR Restaurant ERP</h2>
+    <p id="lockSubtitle">GitHub Cloud & Multi-Device Live POS System</p>
+
+    <!-- STEP 1: CHOOSE ROLE -->
+    <div id="roleSelectView">
+      <div class="role-choice-grid">
+        <div class="role-card" onclick="openSystemLoginForm()">
+          <span class="ricon">🛡️</span>
+          <b>Login as System</b>
+          <small>Full Dashboard, Banks, Stock, Staff & Accounts</small>
+        </div>
+        <div class="role-card" onclick="openOrderTakerLoginForm()">
+          <span class="ricon">📱</span>
+          <b>Login as Order Taker</b>
+          <small>Punch & Update Live Orders (Mobile / Tablet)</small>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:11.5px;color:var(--muted)">
+        Cloud Sync Channel: <b id="loginSyncLabel" style="color:var(--blue)">tiar-restaurant-live-cloud</b>
+      </div>
+    </div>
+
+    <!-- STEP 2A: SYSTEM / ADMIN LOGIN (PASSWORD: 7110) -->
+    <div id="systemLoginView" style="display:none">
+      <button type="button" class="back-role-btn" onclick="backToRoleSelect()">← Back to Login Options</button>
+      <input type="password" id="startupPwdInput" class="lockinput pin" placeholder="Enter System Password" onkeydown="if(event.key==='Enter')unlockSystemApp()">
+      <button class="btn" style="width:100%;justify-content:center;padding:13px;font-size:14px" onclick="unlockSystemApp()">🔓 Login as System</button>
+      <div id="sysLockError" style="color:var(--red);font-size:12px;font-weight:700;margin-top:10px;display:none">Incorrect System Password!</div>
+    </div>
+
+    <!-- STEP 2B: ORDER TAKER LOGIN -->
+    <div id="orderTakerLoginView" style="display:none">
+      <button type="button" class="back-role-btn" onclick="backToRoleSelect()">← Back to Login Options</button>
+      <input type="text" id="otUsernameInput" class="lockinput textlogin" placeholder="Order Taker Username" onkeydown="if(event.key==='Enter')unlockOrderTakerApp()">
+      <input type="password" id="otPasswordInput" class="lockinput pin" placeholder="Order Taker Password" onkeydown="if(event.key==='Enter')unlockOrderTakerApp()">
+      <button class="btn success" style="width:100%;justify-content:center;padding:13px;font-size:14px" onclick="unlockOrderTakerApp()">📱 Login as Order Taker</button>
+      <div id="otLockError" style="color:var(--red);font-size:12px;font-weight:700;margin-top:10px;display:none">Invalid Order Taker Username or Password!</div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <b id="sidebarBrandName">TIAR RESTAURANT</b>
+        <small>GitHub Live Cloud POS</small>
+      </div>
+    </div>
+    <div>
+      <div class="navlabel">Workspace</div>
+      <nav class="nav" id="nav">
+        <button class="active" id="dashboardNavBtn" data-page="dashboard"><span class="ico">▦</span>Executive Dashboard</button>
+        <button id="posNavBtn" data-page="pos"><span class="ico">▣</span>POS & Live Orders</button>
+        <button id="inventoryNavBtn" data-page="inventory"><span class="ico">▤</span>Inventory & Stock</button>
+        <button id="menuNavBtn" data-page="menu"><span class="ico">☷</span>Products & Recipes</button>
+        <button id="staffNavBtn" data-page="staff"><span class="ico">♙</span>Staff, Fines & History</button>
+        <button id="financeNavBtn" data-page="finance"><span class="ico">◉</span>Banks, Reports & Sheets</button>
+        <button id="settingsNavBtn" data-page="settings"><span class="ico">⚙</span>Cloud Sync & Backup</button>
+      </nav>
+    </div>
+    <div class="sidefoot">
+      <b style="color:#e5e7eb">TIAR Restaurant · PKR</b><br>
+      Auto Cloud Sync: Enabled<br>
+      GitHub Pages Ready
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">Executive Dashboard</div>
+      <div class="topright">
+        <span class="pill sync" id="syncBadge" onclick="forceSyncNow()" title="Click to Sync Now">● Cloud Sync Active</span>
+        <span class="pill" id="roleBadge">● SYSTEM</span>
+        <div class="avatar" id="userAvatar">AD</div>
+        <span id="activeUser" style="font-size:12.5px;font-weight:700">Administrator</span>
+        <button class="btn secondary sm" onclick="lockAppNow()" title="Lock / Switch Login">🔒 Lock / Switch</button>
+      </div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<div class="modalback" id="modalback"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ================= PASSWORDS ================= */
+const APP_STARTUP_PASSWORD = '7110';
+const ACCOUNT_AND_RESET_PASSWORD = '00117';
+const ORDER_REMOVE_PASSWORD = '11007';
+const DEFAULT_SYNC_ROOM = 'tiar-restaurant-live-cloud';
+
+/* ================= DEFAULT DATA & PAYMENT CHANNELS ================= */
+const DEFAULT_BANKS = [
+  'Cash Counter',
+  'EasyPaisa',
+  'JazzCash',
+  'Meezan Bank',
+  'HBL Bank',
+  'Allied Bank',
+  'UBL Bank',
+  'Bank Alfalah',
+  'SadaPay / NayaPay',
+  'Card / POS Machine'
+];
+
+const initial = {
+  settings: {
+    name: 'TIAR Restaurant',
+    syncRoom: DEFAULT_SYNC_ROOM
+  },
+  banks: [...DEFAULT_BANKS],
+  products: [
+    {id:1,name:'Chicken Tender',category:'Tenders & Wings',price:520,emoji:'🍗',recipe:{Chicken:180,Oil:40}},
+    {id:2,name:'Nashville Tender',category:'Tenders & Wings',price:690,emoji:'🍗',recipe:{Chicken:200,Oil:45,Mayonnaise:25}},
+    {id:3,name:'Asian Tender',category:'Tenders & Wings',price:850,emoji:'🍗',recipe:{Chicken:220,Oil:45}},
+    {id:4,name:'Asian Wings',category:'Tenders & Wings',price:690,emoji:'🍗',recipe:{Chicken:220,Oil:40}},
+    {id:5,name:'Plain Fries',category:'Fries',price:300,emoji:'🍟',recipe:{Potatoes:200,Oil:35}},
+    {id:6,name:'Curly Fries',category:'Fries',price:350,emoji:'🍟',recipe:{Potatoes:220,Oil:40}},
+    {id:7,name:'Waffle Fries',category:'Fries',price:350,emoji:'🍟',recipe:{Potatoes:220,Oil:40}},
+    {id:8,name:'Masala Fries',category:'Fries',price:400,emoji:'🍟',recipe:{Potatoes:220,Oil:40}},
+    {id:9,name:'Loaded Fries',category:'Fries',price:750,emoji:'🍟',recipe:{Potatoes:280,Chicken:100,Cheese:50,Mayonnaise:35}},
+    {id:10,name:'TIAR Signature Burger',category:'Beef Burgers',price:690,emoji:'🍔',recipe:{'Burger Bun':1,Cheese:30,Mayonnaise:25}},
+    {id:11,name:'Butter Mushroom Burger',category:'Beef Burgers',price:750,emoji:'🍔',recipe:{'Burger Bun':1,Cheese:35,Mayonnaise:25}},
+    {id:12,name:'Zinga Burger',category:'Chicken Burgers',price:490,emoji:'🍔',recipe:{'Burger Bun':1,Chicken:150,Mayonnaise:25,Oil:30}},
+    {id:13,name:'Nashville Zinga',category:'Chicken Burgers',price:690,emoji:'🍔',recipe:{'Burger Bun':1,Chicken:170,Cheese:20,Mayonnaise:30}},
+    {id:14,name:'Chipotle Wrap',category:'Wraps',price:790,emoji:'🌯',recipe:{Chicken:160,Mayonnaise:30,Cheese:25}},
+    {id:15,name:'Red Dragon Bowl',category:'Rice Bowls',price:950,emoji:'🍚',recipe:{Chicken:180,Oil:25}},
+    {id:16,name:'Kung Pao Bowl',category:'Rice Bowls',price:950,emoji:'🍚',recipe:{Chicken:180,Oil:25}},
+    {id:17,name:'Alfredo Pasta',category:'Pastas',price:1050,emoji:'🍝',recipe:{Chicken:150,Cheese:45,Milk:120}},
+    {id:18,name:'Mac N Cheese',category:'Pastas',price:1050,emoji:'🧀',recipe:{Cheese:75,Milk:150}},
+    {id:19,name:'Soft Drink (Regular)',category:'Drinks',price:120,emoji:'🥤',recipe:{'Cold Drink':1}},
+    {id:20,name:'Soft Drink (Can)',category:'Drinks',price:160,emoji:'🥤',recipe:{'Soft Drink (Can)':1}},
+    {id:21,name:'Mineral Water (500ml)',category:'Drinks',price:100,emoji:'💧',recipe:{'Mineral Water (500ml)':1}},
+    {id:22,name:'Extra Cheese Slice',category:'Add-ons',price:100,emoji:'🧀',recipe:{Cheese:25}},
+    {id:23,name:'Dip Sauce',category:'Add-ons',price:150,emoji:'🥣',recipe:{Mayonnaise:40}}
+  ],
+  stock: [
+    {name:'Chicken',qty:15000,unit:'g',cost:1.1,min:3000},
+    {name:'Burger Bun',qty:100,unit:'pcs',cost:45,min:20},
+    {name:'Mayonnaise',qty:4000,unit:'g',cost:.35,min:600},
+    {name:'Cheese',qty:4000,unit:'g',cost:1.4,min:600},
+    {name:'Potatoes',qty:12000,unit:'g',cost:.18,min:2500},
+    {name:'Oil',qty:6000,unit:'ml',cost:.5,min:1200},
+    {name:'Cold Drink',qty:60,unit:'pcs',cost:65,min:12},
+    {name:'Soft Drink (Can)',qty:48,unit:'pcs',cost:95,min:10},
+    {name:'Mineral Water (500ml)',qty:60,unit:'pcs',cost:45,min:12},
+    {name:'Milk',qty:6000,unit:'ml',cost:.25,min:1000}
+  ],
+  staff: [
+    {id:'TIAR-001',name:'Ali Raza',role:'Branch Manager',cnic:'35202-4819203-1',phone:'0300-4129871',joinDate:'2025-01-15',photo:'',salary:55000,advance:0,deductions:0,logs:[]},
+    {id:'TIAR-002',name:'Muhammad Usman',role:'Head Chef',cnic:'35102-7734129-5',phone:'0321-8841209',joinDate:'2025-02-01',photo:'',salary:45000,advance:2000,deductions:0,logs:[]},
+    {id:'TIAR-003',name:'Ahmed Hassan',role:'Senior Waiter',cnic:'35101-9928371-3',phone:'0312-6654321',joinDate:'2025-03-10',photo:'',salary:28000,advance:0,deductions:500,logs:[{date:'2026-12-01',dateKey:'2026-12-01',type:'Fine',detail:'Late arrival fine',amount:500}]},
+    {id:'TIAR-004',name:'Sara Khan',role:'POS Cashier',cnic:'35201-5541289-8',phone:'0333-7789123',joinDate:'2025-04-05',photo:'',salary:32000,advance:0,deductions:0,logs:[]}
+  ],
+  orders: [],
+  expenses: [],
+  transactions: [],
+  users: [
+    {name:'Order Taker 1',username:'ordertaker',password:'123',role:'Order Taker'}
+  ]
+};
+
+let db;
+try {
+  db = JSON.parse(localStorage.getItem('tiarRestaurantERP_v4')) || structuredClone(initial);
+} catch (e) {
+  db = structuredClone(initial);
+}
+db.settings = db.settings || { name: 'TIAR Restaurant', syncRoom: DEFAULT_SYNC_ROOM };
+if (!db.settings.name) db.settings.name = 'TIAR Restaurant';
+if (!db.settings.syncRoom) db.settings.syncRoom = DEFAULT_SYNC_ROOM;
+db.banks = Array.isArray(db.banks) && db.banks.length ? db.banks : [...DEFAULT_BANKS];
+db.products = db.products || structuredClone(initial.products);
+db.stock = db.stock || structuredClone(initial.stock);
+db.staff = (db.staff || structuredClone(initial.staff)).map((s, idx) => ({
+  id: s.id || ('TIAR-' + String(idx + 1).padStart(3, '0')),
+  name: s.name || '',
+  role: s.role || '',
+  cnic: s.cnic || '',
+  phone: s.phone || '',
+  joinDate: s.joinDate || localDateKey(),
+  photo: s.photo || '',
+  salary: Number(s.salary || 0),
+  advance: Number(s.advance || 0),
+  deductions: Number(s.deductions || 0),
+  logs: Array.isArray(s.logs) ? s.logs : []
+}));
+db.orders = db.orders || [];
+db.expenses = db.expenses || [];
+db.transactions = db.transactions || [];
+db.users = Array.isArray(db.users) && db.users.length ? db.users : [{name:'Order Taker 1',username:'ordertaker',password:'123',role:'Order Taker'}];
+
+let sessionRole = sessionStorage.getItem('tiarSessionRole') || '';
+let activeUser = JSON.parse(sessionStorage.getItem('tiarActiveUser') || 'null');
+let cart = {};
+let cartNotes = {};
+let editCart = {};
+let editCartNotes = {};
+let editingOrderIndex = -1;
+let page = 'dashboard';
+let reportTab = 'daily';
+
+const money = n => 'Rs. ' + Number(n || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function isOrderTaker() {
+  return sessionRole === 'ordertaker';
+}
+
+function localDateKey(d = new Date()) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/* ================= 2-OPTION LOGIN GATEWAY ================= */
+function openSystemLoginForm() {
+  el('roleSelectView').style.display = 'none';
+  el('orderTakerLoginView').style.display = 'none';
+  el('systemLoginView').style.display = 'block';
+  el('sysLockError').style.display = 'none';
+  el('lockSubtitle').textContent = 'Enter System password (7110) to open full management.';
+  setTimeout(() => el('startupPwdInput')?.focus(), 50);
+}
+
+function openOrderTakerLoginForm() {
+  pullFromCloudSync();
+  el('roleSelectView').style.display = 'none';
+  el('systemLoginView').style.display = 'none';
+  el('orderTakerLoginView').style.display = 'block';
+  el('otLockError').style.display = 'none';
+  el('lockSubtitle').textContent = 'Sign in with your Order Taker username & password.';
+  setTimeout(() => el('otUsernameInput')?.focus(), 50);
+}
+
+function backToRoleSelect() {
+  el('systemLoginView').style.display = 'none';
+  el('orderTakerLoginView').style.display = 'none';
+  el('roleSelectView').style.display = 'block';
+  el('lockSubtitle').textContent = 'GitHub Cloud & Multi-Device Live POS System';
+  if (el('startupPwdInput')) el('startupPwdInput').value = '';
+  if (el('otUsernameInput')) el('otUsernameInput').value = '';
+  if (el('otPasswordInput')) el('otPasswordInput').value = '';
+}
+
+function unlockSystemApp() {
+  const val = (el('startupPwdInput')?.value || '').trim();
+  if (val === APP_STARTUP_PASSWORD) {
+    sessionRole = 'system';
+    activeUser = null;
+    sessionStorage.setItem('tiarSessionRole', 'system');
+    sessionStorage.removeItem('tiarActiveUser');
+    document.body.classList.remove('ordertaker-mode');
+    el('appLockScreen').style.display = 'none';
+    el('mainApp').style.display = 'flex';
+    page = 'dashboard';
+    initSyncEngine();
+    pullFromCloudSync();
+    render();
+  } else {
+    el('sysLockError').style.display = 'block';
+    el('startupPwdInput').value = '';
+    el('startupPwdInput').focus();
+  }
+}
+
+function unlockOrderTakerApp() {
+  const uname = (el('otUsernameInput')?.value || '').trim().toLowerCase();
+  const pwd = (el('otPasswordInput')?.value || '').trim();
+  const pool = (Array.isArray(db.users) && db.users.length)
+    ? db.users
+    : [{ name: 'Order Taker 1', username: 'ordertaker', password: '123', role: 'Order Taker' }];
+  const matched = pool.find(u =>
+    String(u.username || '').trim().toLowerCase() === uname &&
+    String(u.password || '') === pwd
+  );
+  if (matched) {
+    sessionRole = 'ordertaker';
+    activeUser = { name: matched.name, username: matched.username, role: 'Order Taker' };
+    sessionStorage.setItem('tiarSessionRole', 'ordertaker');
+    sessionStorage.setItem('tiarActiveUser', JSON.stringify(activeUser));
+    document.body.classList.add('ordertaker-mode');
+    el('appLockScreen').style.display = 'none';
+    el('mainApp').style.display = 'flex';
+    page = 'pos';
+    initSyncEngine();
+    pullFromCloudSync();
+    render();
+  } else {
+    el('otLockError').style.display = 'block';
+    el('otPasswordInput').value = '';
+    el('otPasswordInput').focus();
+  }
+}
+
+function lockAppNow() {
+  sessionRole = '';
+  activeUser = null;
+  sessionStorage.removeItem('tiarSessionRole');
+  sessionStorage.removeItem('tiarActiveUser');
+  document.body.classList.remove('ordertaker-mode');
+  el('mainApp').style.display = 'none';
+  el('appLockScreen').style.display = 'flex';
+  backToRoleSelect();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const urlRoom = new URLSearchParams(window.location.search).get('sync');
+  if (urlRoom && urlRoom.trim()) {
+    db.settings.syncRoom = urlRoom.trim();
+    localStorage.setItem('tiarRestaurantERP_v4', JSON.stringify(db));
+  }
+  if (el('loginSyncLabel')) el('loginSyncLabel').textContent = db.settings.syncRoom || DEFAULT_SYNC_ROOM;
+  initSyncEngine();
+  pullFromCloudSync();
+
+  if (sessionRole === 'system') {
+    document.body.classList.remove('ordertaker-mode');
+    el('appLockScreen').style.display = 'none';
+    el('mainApp').style.display = 'flex';
+    render();
+  } else if (sessionRole === 'ordertaker' && activeUser) {
+    document.body.classList.add('ordertaker-mode');
+    el('appLockScreen').style.display = 'none';
+    el('mainApp').style.display = 'flex';
+    page = 'pos';
+    render();
+  } else {
+    el('appLockScreen').style.display = 'flex';
+    el('mainApp').style.display = 'none';
+    backToRoleSelect();
+  }
+});
+
+/* ================= GITHUB + MOBILE + PC REAL-TIME CLOUD SYNC ================= */
+let syncChannel = null;
+let syncTimer = null;
+let lastSyncedHash = '';
+let isPullingSync = false;
+
+function getSyncChannelId() {
+  const room = ((db && db.settings && db.settings.syncRoom) || DEFAULT_SYNC_ROOM).trim();
+  return 'tiar_pos_live_v4_' + room.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+function mergeOrdersList(localOrders, remoteOrders) {
+  const map = new Map();
+  for (const o of (Array.isArray(localOrders) ? localOrders : [])) {
+    if (!o || o.id === undefined) continue;
+    map.set(String(o.id), o);
+  }
+  for (const o of (Array.isArray(remoteOrders) ? remoteOrders : [])) {
+    if (!o || o.id === undefined) continue;
+    const key = String(o.id);
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, o);
+    } else {
+      const eTime = Number(existing._updatedAt || 0);
+      const rTime = Number(o._updatedAt || 0);
+      // Prefer paid state or latest update
+      if (isPaid(o) && !isPaid(existing)) {
+        map.set(key, o);
+      } else if (rTime >= eTime) {
+        map.set(key, { ...existing, ...o });
+      }
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+}
+
+function mergeUsersList(localUsers, remoteUsers) {
+  const map = new Map();
+  for (const u of (Array.isArray(localUsers) ? localUsers : [])) {
+    if (u && u.username) map.set(String(u.username).trim().toLowerCase(), u);
+  }
+  for (const u of (Array.isArray(remoteUsers) ? remoteUsers : [])) {
+    if (u && u.username) {
+      const k = String(u.username).trim().toLowerCase();
+      map.set(k, { ...(map.get(k) || {}), ...u });
+    }
+  }
+  return Array.from(map.values());
+}
+
+function mergeDatasets(localDb, remoteDb) {
+  if (!remoteDb || typeof remoteDb !== 'object') return localDb;
+  const mergedOrders = mergeOrdersList(localDb.orders, remoteDb.orders);
+  const mergedUsers = mergeUsersList(localDb.users, remoteDb.users);
+  const newer = Number(remoteDb._updatedAt || 0) >= Number(localDb._updatedAt || 0) ? remoteDb : localDb;
+  return {
+    ...localDb,
+    ...newer,
+    settings: {
+      ...(localDb.settings || {}),
+      ...(newer.settings || {}),
+      syncRoom: (localDb.settings && localDb.settings.syncRoom) || (newer.settings && newer.settings.syncRoom) || DEFAULT_SYNC_ROOM
+    },
+    orders: mergedOrders,
+    users: mergedUsers,
+    _updatedAt: Math.max(Number(localDb._updatedAt || 0), Number(remoteDb._updatedAt || 0))
+  };
+}
+
+function save(pushCloud = true) {
+  db._updatedAt = Date.now();
+  const raw = JSON.stringify(db);
+  lastSyncedHash = raw;
+  try {
+    localStorage.setItem('tiarRestaurantERP_v4', raw);
+  } catch (e) {
+    alert('Storage full! Please export backup or reduce image sizes.');
+  }
+  if (syncChannel) {
+    try { syncChannel.postMessage({ type: 'SYNC_DB', payload: raw, ts: db._updatedAt }); } catch (e) {}
+  }
+  if (pushCloud) {
+    pushToCloudSync(raw);
+  }
+}
+
+function initSyncEngine() {
+  if ('BroadcastChannel' in window && !syncChannel) {
+    syncChannel = new BroadcastChannel('tiar_restaurant_live_channel_v4');
+    syncChannel.onmessage = (ev) => {
+      if (ev.data && ev.data.type === 'SYNC_DB' && ev.data.payload) {
+        applyIncomingSync(ev.data.payload);
+      }
+    };
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'tiarRestaurantERP_v4' && e.newValue) {
+      applyIncomingSync(e.newValue);
+    }
+  });
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(() => {
+    pullFromCloudSync();
+  }, 2500);
+  updateSyncBadge();
+}
+
+function applyIncomingSync(rawJson) {
+  if (!rawJson) return;
+  try {
+    const incoming = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+    if (!incoming || typeof incoming !== 'object') return;
+
+    const prevOrdersLen = (db.orders || []).length;
+    const prevOrdersSig = JSON.stringify((db.orders || []).map(o => [o.id, o.total, o.paymentStatus, (o.items || []).length]));
+
+    db = mergeDatasets(db, incoming);
+    const nextRaw = JSON.stringify(db);
+    const nextOrdersSig = JSON.stringify((db.orders || []).map(o => [o.id, o.total, o.paymentStatus, (o.items || []).length]));
+
+    localStorage.setItem('tiarRestaurantERP_v4', nextRaw);
+    lastSyncedHash = nextRaw;
+
+    if (el('mainApp') && el('mainApp').style.display !== 'none') {
+      if (prevOrdersSig !== nextOrdersSig || prevOrdersLen !== (db.orders || []).length || Number(incoming._updatedAt || 0) > Number(db._updatedAt || 0)) {
+        render(false);
+      }
+    }
+  } catch (e) {}
+}
+
+async function pushToCloudSync(rawJson) {
+  const channelId = getSyncChannelId();
+  updateSyncBadge('Syncing...');
+  let sent = false;
+
+  // Primary cloud relay: kvdb.io / ntfy.sh dual-push for maximum reliability across networks
+  try {
+    const res = await fetch('https://ntfy.sh/' + encodeURIComponent(channelId), {
+      method: 'POST',
+      body: rawJson
+    });
+    if (res.ok) sent = true;
+  } catch (e) {}
+
+  try {
+    const res2 = await fetch('https://kvdb.io/A2x9TiarRestaurantSync/' + encodeURIComponent(channelId), {
+      method: 'POST',
+      body: rawJson
+    });
+    if (res2.ok) sent = true;
+  } catch (e) {}
+
+  if (sent) {
+    updateSyncBadge('● Live Synced');
+  } else {
+    updateSyncBadge('● Retry Sync...');
+  }
+}
+
+async function pullFromCloudSync() {
+  if (isPullingSync) return;
+  isPullingSync = true;
+  const channelId = getSyncChannelId();
+
+  try {
+    // 1. Check kvdb snapshot first (fast clean JSON state)
+    const r1 = await fetch('https://kvdb.io/A2x9TiarRestaurantSync/' + encodeURIComponent(channelId) + '?t=' + Date.now(), { cache: 'no-store' });
+    if (r1.ok) {
+      const txt1 = await r1.text();
+      if (txt1 && txt1.trim().startsWith('{')) {
+        applyIncomingSync(txt1.trim());
+      }
+    }
+  } catch (e) {}
+
+  try {
+    // 2. Check ntfy recent events
+    const r2 = await fetch('https://ntfy.sh/' + encodeURIComponent(channelId) + '/json?poll=1&since=10m&t=' + Date.now(), { cache: 'no-store' });
+    if (r2.ok) {
+      const text = await r2.text();
+      const lines = text.trim().split('\n').filter(Boolean);
+      for (const line of lines) {
+        try {
+          const ev = JSON.parse(line);
+          if (ev && ev.event === 'message' && ev.message) {
+            applyIncomingSync(ev.message);
+          }
+        } catch (_) {}
+      }
+    }
+  } catch (e) {}
+
+  isPullingSync = false;
+  updateSyncBadge('● Live Sync Ready');
+}
+
+function forceSyncNow() {
+  updateSyncBadge('Syncing Now...');
+  pullFromCloudSync().then(() => {
+    pushToCloudSync(JSON.stringify(db));
+  });
+}
+
+function updateSyncBadge(label) {
+  const badge = el('syncBadge');
+  if (!badge) return;
+  const room = ((db && db.settings && db.settings.syncRoom) || DEFAULT_SYNC_ROOM).trim();
+  if (label) {
+    badge.textContent = label;
+  } else {
+    badge.textContent = '● Live Sync (' + room + ')';
+  }
+}
+
+/* ================= HELPERS ================= */
+function orderDateKey(o) {
+  if (o.dateKey) return o.dateKey;
+  if (!o.date) return '';
+  const d = new Date(o.date);
+  return Number.isNaN(d.getTime()) ? '' : localDateKey(d);
+}
+function isPaid(o) {
+  return o.paymentStatus === 'paid' || (!o.paymentStatus && !!o.payment);
+}
+function orderStatus(o) {
+  return isPaid(o)
+    ? `<span class="tag green">Paid · ${esc(o.paymentMethod || o.payment || 'Cash')}</span>`
+    : '<span class="tag orange">Unpaid / Running</span>';
+}
+function requiredStockForItems(items) {
+  let required = {};
+  for (const item of items || []) {
+    let product = db.products.find(p => p.id === item.productId) || db.products.find(p => p.name === item.name);
+    if (!product) continue;
+    for (const [name, amount] of Object.entries(product.recipe || {})) {
+      required[name] = (required[name] || 0) + Number(amount) * Number(item.qty || 0);
+    }
+  }
+  return required;
+}
+
+function orderActions(i) {
+  let o = db.orders[i];
+  if (!o) return '';
+  if (isOrderTaker()) {
+    return !isPaid(o)
+      ? `<button class="btn ghost sm" onclick="editPendingOrder(${i})">✏️ Update / Add Note</button>`
+      : `<span class="tag green">Cashed Out</span>`;
+  }
+  if (!isPaid(o)) {
+    return `
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="editPendingOrder(${i})">✏️ Update / Note</button>
+        <button class="btn success sm" onclick="cashOutOrder(${i})">💵 Cash Out</button>
+        <button class="btn secondary sm" onclick="billPrint(${i})">🖨 Bill</button>
+      </div>
+    `;
+  }
+  return `
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn secondary sm" onclick="billPrint(${i})">🖨 Bill</button>
+      <button class="btn danger sm" onclick="removeCompletedOrder(${i})">🗑 Remove</button>
+    </div>
+  `;
+}
+
+function removeCompletedOrder(i) {
+  if (isOrderTaker()) return;
+  let o = db.orders[i];
+  if (!o) return;
+  if (!isPaid(o)) {
+    alert('Pehle order ko Cash Out karein, us ke baad Remove kar sakte hain.');
+    return;
+  }
+  if (!confirm(`Order #${o.id} (Bill & Cash Out complete) ko list se remove karein?\nNote: Sales & Bank hisab mehfooz rahega ya mukammal delete karein? OK dabane par order list se remove ho jayega.`)) return;
+  db.orders.splice(i, 1);
+  save(true);
+  render();
+}
+
+function go(p) {
+  const restrictedPages = ['dashboard', 'inventory', 'menu', 'staff', 'finance', 'settings'];
+  if (isOrderTaker() && restrictedPages.includes(p)) {
+    p = 'pos';
+  }
+  page = p;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  el('crumb').textContent = ({
+    dashboard: 'Executive Dashboard',
+    pos: isOrderTaker() ? 'Order Taker Live Terminal' : 'POS & Live Orders (All Devices)',
+    inventory: 'Inventory & Stock Control',
+    menu: 'Products & Recipes',
+    staff: 'Staff Directory, Fines & Monthly History',
+    finance: 'All Banks, EasyPaisa & Auto-Sheets',
+    settings: 'Cloud Sync, Accounts & Backup'
+  })[p];
+  render();
+}
+el('nav').addEventListener('click', e => {
+  let b = e.target.closest('button[data-page]');
+  if (b) go(b.dataset.page);
+});
+
+function stats(label, val, note, icon) {
+  return `<div class="card"><span class="staticon">${icon}</span><div class="statlabel">${label}</div><div class="statvalue">${val}</div><div class="statnote">${note}</div></div>`;
+}
+function table(headers, rows) {
+  return `<div class="tablewrap"><table><thead><tr>${headers.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${headers.length}" class="empty">No records found</td></tr>`}</tbody></table></div>`;
+}
+
+function render(shouldSave = true) {
+  if (isOrderTaker() && page !== 'pos') {
+    page = 'pos';
+  }
+  if (shouldSave) save(true);
+  const rName = (db.settings && db.settings.name) || 'TIAR Restaurant';
+  document.title = rName + ' | Cloud POS & ERP';
+  if (el('sidebarBrandName')) el('sidebarBrandName').textContent = rName.toUpperCase();
+
+  if (isOrderTaker()) {
+    document.body.classList.add('ordertaker-mode');
+    if (el('roleBadge')) {
+      el('roleBadge').textContent = '● ORDER TAKER';
+      el('roleBadge').className = 'pill ot';
+    }
+    if (el('activeUser')) el('activeUser').textContent = `${activeUser?.name || 'Order Taker'}`;
+    if (el('userAvatar')) el('userAvatar').textContent = (activeUser?.name || 'OT').slice(0, 2).toUpperCase();
+    if (el('crumb')) el('crumb').textContent = 'Order Taker Live Terminal';
+  } else {
+    document.body.classList.remove('ordertaker-mode');
+    if (el('roleBadge')) {
+      el('roleBadge').textContent = '● SYSTEM ADMIN';
+      el('roleBadge').className = 'pill';
+    }
+    if (el('activeUser')) el('activeUser').textContent = 'Administrator (System)';
+    if (el('userAvatar')) el('userAvatar').textContent = 'AD';
+  }
+  updateSyncBadge();
+
+  if (page === 'dashboard') dashboard();
+  if (page === 'pos') pos();
+  if (page === 'inventory') inventory();
+  if (page === 'menu') menu();
+  if (page === 'staff') staff();
+  if (page === 'finance') finance();
+  if (page === 'settings') settings();
+}
+
+/* ================= BANK / ACCOUNT BREAKDOWN HELPER ================= */
+function getBankTotals(ordersList) {
+  let totals = {};
+  for (const b of db.banks) totals[b] = 0;
+  for (const o of ordersList) {
+    if (!isPaid(o)) continue;
+    let m = o.paymentMethod || o.payment || 'Cash Counter';
+    if (m === 'Cash') m = 'Cash Counter';
+    totals[m] = (totals[m] || 0) + Number(o.total || 0);
+  }
+  return totals;
+}
+
+/* ================= NEW EXECUTIVE DASHBOARD (SYSTEM ONLY) ================= */
+function dashboard() {
+  if (isOrderTaker()) return pos();
+  let todayKey = localDateKey();
+  let todayOrders = db.orders.filter(o => orderDateKey(o) === todayKey);
+  let paid = db.orders.filter(isPaid);
+  let todayPaid = paid.filter(o => (o.paidDateKey || orderDateKey(o)) === todayKey);
+  let todaySales = todayPaid.reduce((a, o) => a + Number(o.total || 0), 0);
+  let totalSales = paid.reduce((a, o) => a + Number(o.total || 0), 0);
+  let low = db.stock.filter(s => s.qty <= s.min).length;
+  let pendingOrders = db.orders.filter(o => !isPaid(o));
+  let pending = pendingOrders.reduce((a, o) => a + Number(o.total || 0), 0);
+  let bankTotals = getBankTotals(paid);
+
+  // Order Taker performance summary
+  let takerStats = {};
+  for (const o of todayOrders) {
+    let t = o.takenBy || 'System';
+    if (!takerStats[t]) takerStats[t] = { count: 0, amount: 0 };
+    takerStats[t].count += 1;
+    takerStats[t].amount += Number(o.total || 0);
+  }
+
+  // Top selling items today
+  let topMap = {};
+  for (const o of todayOrders) {
+    for (const it of (o.items || [])) {
+      topMap[it.name] = (topMap[it.name] || 0) + Number(it.qty || 0);
+    }
+  }
+  let topItems = Object.entries(topMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>${esc((db.settings||{}).name || 'TIAR Restaurant')} — Executive Dashboard</h1>
+        <div class="sub">Real-time multi-device overview · All Order Takers & System orders synced live</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn blue" onclick="forceSyncNow()">🔄 Sync Cloud Now</button>
+        <button class="btn secondary" onclick="go('settings')">☁️ Cloud & Backup</button>
+        <button class="btn secondary" onclick="go('finance')">🏦 Banks & Sheets</button>
+        <button class="btn" onclick="go('pos')">＋ New Order</button>
+      </div>
+    </div>
+
+    <div class="grid stats">
+      ${stats("Today's Collected Sale", money(todaySales), todayPaid.length + ' cashed out today', '💰')}
+      ${stats('Running / Unpaid Orders', pendingOrders.length + ' Orders', money(pending) + ' pending cash out', '⏳')}
+      ${stats('Total Overall Revenue', money(totalSales), paid.length + ' total paid orders', '📈')}
+      ${stats('Low Inventory Alerts', low + ' Items', 'Click Inventory to edit stock', '⚠️')}
+    </div>
+
+    <div class="grid cols" style="margin-bottom:18px">
+      <div class="card">
+        <div class="cardtitle">
+          <span>👨‍🍳 Live Order Taker Activity (Today)</span>
+          <span class="tag blue">${Object.keys(takerStats).length} Active Takers</span>
+        </div>
+        ${Object.keys(takerStats).length ? Object.entries(takerStats).map(([taker, st]) => `
+          <div class="rowline">
+            <div><b>${esc(taker)}</b><div class="muted">${st.count} orders punched today</div></div>
+            <b style="color:var(--brand)">${money(st.amount)}</b>
+          </div>
+        `).join('') : '<div class="empty">No orders punched today yet.</div>'}
+      </div>
+
+      <div class="card">
+        <div class="cardtitle">
+          <span>🔥 Top Selling Products (Today)</span>
+          <button class="btn ghost sm" onclick="go('menu')">Manage Menu</button>
+        </div>
+        ${topItems.length ? topItems.map(([name, qty]) => `
+          <div class="rowline">
+            <b>${esc(name)}</b>
+            <span class="tag green">${qty} sold</span>
+          </div>
+        `).join('') : '<div class="empty">No items sold today yet.</div>'}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="cardtitle">
+        <span>🏦 All Banks, EasyPaisa, JazzCash & Cash Summary</span>
+        <button class="btn ghost sm" onclick="go('finance')">Full Bank & Daily Sheet</button>
+      </div>
+      <div class="bank-grid" style="margin-bottom:0">
+        ${Object.entries(bankTotals).map(([bank, amt]) => `
+          <div class="bank-card">
+            <small>${esc(bank)}</small>
+            <b style="color:${amt > 0 ? 'var(--green)' : 'var(--ink)'}">${money(amt)}</b>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="grid cols">
+      <div class="card">
+        <div class="cardtitle">Live Orders Feed (System + All Order Takers) <button class="btn ghost sm" onclick="go('pos')">Open POS</button></div>
+        ${table(['Order', 'Customer & Taker', 'Notes', 'Status', 'Total', 'Actions'], db.orders.slice(-8).reverse().map(o => {
+          let i = db.orders.indexOf(o);
+          let cust = o.customerName ? `<b>${esc(o.customerName)}</b> (${esc(o.customerPhone || '')})` : `<span class="muted">${esc(o.type || 'Walk-in')}</span>`;
+          let noteHtml = o.orderNote ? `<span class="note-pill">📝 ${esc(o.orderNote)}</span>` : '<span class="muted">—</span>';
+          return `<tr>
+            <td><b>#${o.id}</b><br><span class="muted">${esc(o.time || '')}</span></td>
+            <td>${cust}<br><span class="tag blue">By: ${esc(o.takenBy || 'System')}</span></td>
+            <td>${noteHtml}</td>
+            <td>${orderStatus(o)}</td>
+            <td><b>${money(o.total)}</b></td>
+            <td>${orderActions(i)}</td>
+          </tr>`;
+        }))}
+      </div>
+
+      <div class="card">
+        <div class="cardtitle">Inventory Watch <button class="btn ghost sm" onclick="go('inventory')">Edit Inventory</button></div>
+        ${db.stock.filter(s => s.qty <= s.min).concat(db.stock.filter(s => s.qty > s.min)).slice(0, 6).map((s) => {
+          let idx = db.stock.indexOf(s);
+          return `
+          <div class="rowline">
+            <div><b>${esc(s.name)}</b><div class="muted">${s.qty.toLocaleString()} ${esc(s.unit)} available (Min: ${s.min})</div></div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="tag ${s.qty <= s.min ? 'red' : 'green'}">${s.qty <= s.min ? 'Low' : 'OK'}</span>
+              <button class="btn ghost sm" onclick="editStock(${idx})">Edit</button>
+            </div>
+          </div>`;
+        }).join('') || '<div class="empty">No stock items</div>'}
+      </div>
+    </div>
+  `;
+}
+
+/* ================= POS & LIVE ORDERS (SHARED ACROSS SYSTEM & ALL ORDER TAKERS) ================= */
+function pos() {
+  let items = Object.entries(cart).map(([id, q]) => ({ p: db.products.find(p => p.id == id), q })).filter(x => x.p);
+  let total = items.reduce((a, x) => a + x.p.price * x.q, 0);
+  const otMode = isOrderTaker();
+
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>${otMode ? 'Order Taker Live POS' : 'POS & Live Orders (System + Order Takers)'}</h1>
+        <div class="sub">${otMode
+          ? `Logged in as <b>${esc(activeUser?.name || 'Order Taker')}</b> · All live orders & updates sync across System and all Order Takers.`
+          : 'Punch orders from System or any Order Taker — all live orders appear everywhere instantly!'}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn blue" onclick="forceSyncNow()">🔄 Refresh Live Orders</button>
+        ${!otMode ? `<button class="btn ghost" onclick="openProduct()">＋ Add Product</button>` : ''}
+      </div>
+    </div>
+
+    <div class="poslayout">
+      <div>
+        <div class="toolbar">
+          <input class="input" id="searchProduct" placeholder="Search product name…" oninput="filterProducts()">
+          <select id="catFilter" onchange="filterProducts()">
+            <option value="all">All Categories</option>
+            ${[...new Set(db.products.map(p => p.category))].map(c => `<option>${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="products" id="products">${productCards()}</div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="cardtitle">
+            <span>📡 All Live Orders (Shared Across System & All Order Takers)</span>
+            <span class="tag green">${db.orders.filter(o => !isPaid(o)).length} Running · ${db.orders.length} Total</span>
+          </div>
+          ${table(['Order #', 'Customer & Taker', 'Items & Item Notes', 'Order Note', 'Status / Bank', 'Total', 'Actions'],
+            db.orders.slice().reverse().map(o => {
+              let i = db.orders.indexOf(o);
+              let custInfo = (o.customerName || o.customerPhone)
+                ? `<b>${esc(o.customerName || 'Walk-in')}</b> · 📞 ${esc(o.customerPhone || 'N/A')}`
+                : `<span class="muted">Walk-in (${esc(o.type)})</span>`;
+              let itemSummary = (o.items || []).map(x => {
+                let n = x.note ? ` <span class="note-pill">(${esc(x.note)})</span>` : '';
+                return `<div><b>${esc(x.name)} ×${x.qty}</b>${n}</div>`;
+              }).join('');
+              let fullOrderNote = o.orderNote ? `<span class="note-pill">📝 ${esc(o.orderNote)}</span>` : '<span class="muted">—</span>';
+              return `<tr>
+                <td><b>#${o.id}</b><br><span class="muted">${esc(o.time)}</span></td>
+                <td>${custInfo}<br><span class="tag blue">Taker: ${esc(o.takenBy || 'System')}</span> <span class="tag">${esc(o.device || 'Web')}</span></td>
+                <td style="max-width:250px;white-space:normal">${itemSummary}</td>
+                <td style="max-width:180px;white-space:normal">${fullOrderNote}</td>
+                <td>${orderStatus(o)}</td>
+                <td><b>${money(o.total)}</b></td>
+                <td>${orderActions(i)}</td>
+              </tr>`;
+            })
+          )}
+        </div>
+      </div>
+
+      <div class="card" style="position:sticky;top:85px">
+        <div class="cardtitle">Current Order <button class="btn ghost sm" onclick="cart={};cartNotes={};pos()">Clear</button></div>
+
+        <div class="cust-box">
+          <div class="field">
+            <label>Customer Name / Table No.</label>
+            <input class="input" id="custName" placeholder="e.g. Table 4 / Bilal Ahmed" value="${esc(window._draftCustName || '')}" oninput="window._draftCustName=this.value">
+          </div>
+          <div class="field">
+            <label>Customer Mobile Number</label>
+            <input class="input" id="custPhone" placeholder="e.g. 0300-1234567" value="${esc(window._draftCustPhone || '')}" oninput="window._draftCustPhone=this.value">
+          </div>
+          <div class="field">
+            <label>Order Type</label>
+            <select id="orderType">
+              <option>Dine-in</option>
+              <option>Takeaway</option>
+              <option>Delivery</option>
+              <option>Online</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>📝 Mukammal Order Note (Complete Order Note)</label>
+            <input class="input" id="completeOrderNote" placeholder="e.g. Pack separately, extra tissues, urgent..." value="${esc(window._draftOrderNote || '')}" oninput="window._draftOrderNote=this.value">
+          </div>
+        </div>
+
+        ${items.length ? items.map(x => `
+          <div class="cartline">
+            <div class="cartline-top">
+              <div>
+                <b>${esc(x.p.name)}</b> <span class="tag blue">Qty: ${x.q}</span>
+                <div class="muted">${money(x.p.price)} × ${x.q} = <b>${money(x.p.price * x.q)}</b></div>
+              </div>
+              <div class="qty">
+                <button onclick="changeQty(${x.p.id},-1)">−</button>
+                <b>${x.q}</b>
+                <button onclick="changeQty(${x.p.id},1)">+</button>
+              </div>
+            </div>
+            <input class="item-note-input" placeholder="✏️ Note for ${esc(x.p.name)} (e.g. No mayo, extra spicy)..." value="${esc(cartNotes[x.p.id] || '')}" oninput="cartNotes[${x.p.id}]=this.value">
+          </div>
+        `).join('') : '<div class="empty">Cart is empty.<br>Tap products to add (tap multiple times to see count badge).</div>'}
+
+        <div class="rowline" style="margin-top:8px"><span class="muted">Total Items</span><b>${items.reduce((a, x) => a + x.q, 0)}</b></div>
+        <div class="rowline"><span class="muted">Grand Total</span><span class="total">${money(total)}</span></div>
+
+        <button class="btn" style="width:100%;justify-content:center;padding:12px;margin-top:8px" ${items.length ? '' : 'disabled'} onclick="checkout()">
+          ✔ Punch Order · ${money(total)}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function productCards() {
+  let q = (el('searchProduct')?.value || '').toLowerCase();
+  let c = el('catFilter')?.value || 'all';
+  return db.products
+    .filter(p => p.name.toLowerCase().includes(q) && (c === 'all' || p.category === c))
+    .map(p => {
+      let count = cart[p.id] || 0;
+      return `
+        <button class="product ${count > 0 ? 'selected' : ''}" onclick="addCart(${p.id})">
+          ${count > 0 ? `<span class="qty-badge">${count}</span>` : ''}
+          <div class="emoji">${p.emoji || '🍽️'}</div>
+          <b>${esc(p.name)}</b>
+          <small>${esc(p.category)} · <span style="color:var(--brand);font-weight:700">${money(p.price)}</span></small>
+        </button>
+      `;
+    }).join('') || '<div class="empty">No matching products.</div>';
+}
+
+function filterProducts() {
+  el('products').innerHTML = productCards();
+}
+
+function addCart(id) { cart[id] = (cart[id] || 0) + 1; pos(); }
+function changeQty(id, n) {
+  cart[id] = (cart[id] || 0) + n;
+  if (cart[id] <= 0) {
+    delete cart[id];
+    delete cartNotes[id];
+  }
+  pos();
+}
+
+function detectDevice() {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'Mobile' : 'Computer';
+}
+
+function checkout() {
+  let items = Object.entries(cart).map(([id, q]) => ({ p: db.products.find(p => p.id == id), qty: q })).filter(x => x.p);
+  let total = items.reduce((a, x) => a + x.p.price * x.qty, 0);
+  if (!items.length) return;
+
+  let custName = (el('custName')?.value || '').trim();
+  let custPhone = (el('custPhone')?.value || '').trim();
+  let orderType = el('orderType')?.value || 'Dine-in';
+  let orderNote = (el('completeOrderNote')?.value || '').trim();
+
+  let orderItems = items.map(x => ({
+    productId: x.p.id,
+    name: x.p.name,
+    qty: x.qty,
+    price: x.p.price,
+    note: (cartNotes[x.p.id] || '').trim()
+  }));
+  let required = requiredStockForItems(orderItems);
+
+  for (const [name, amount] of Object.entries(required)) {
+    let st = db.stock.find(s => s.name === name);
+    if (!st || st.qty < amount) {
+      alert(`Not enough inventory stock for "${name}". Required: ${amount}, Available: ${st ? st.qty : 0}`);
+      return;
+    }
+  }
+
+  for (const [name, amount] of Object.entries(required)) {
+    let st = db.stock.find(s => s.name === name);
+    st.qty -= amount;
+    db.transactions.push({
+      date: new Date().toLocaleString(),
+      dateKey: localDateKey(),
+      item: name,
+      qty: -amount,
+      reason: `Auto-deducted for Order #${1001 + db.orders.length}`
+    });
+  }
+
+  const now = new Date();
+  const nextId = Math.max(1000, ...db.orders.map(x => Number(x.id || 0))) + 1;
+  let o = {
+    id: nextId,
+    customerName: custName,
+    customerPhone: custPhone,
+    orderNote: orderNote,
+    time: now.toLocaleTimeString(),
+    date: now.toLocaleDateString(),
+    dateKey: localDateKey(now),
+    type: orderType,
+    paymentStatus: 'pending',
+    payment: '',
+    paymentMethod: '',
+    total,
+    items: orderItems,
+    stockUsage: required,
+    stockApplied: true,
+    takenBy: activeUser?.name || 'Administrator',
+    device: detectDevice(),
+    _updatedAt: Date.now()
+  };
+
+  o._origItems = orderItems.map(x => ({ productId: x.productId, name: x.name, qty: Number(x.qty || 0) }));
+  db.orders.push(o);
+  cart = {};
+  cartNotes = {};
+  window._draftCustName = '';
+  window._draftCustPhone = '';
+  window._draftOrderNote = '';
+  save(true);
+  if (!isOrderTaker()) {
+    kitchenPrint(o, true);
+  } else {
+    alert(`Order #${o.id} punched & synced live!`);
+  }
+  pos();
+}
+
+/* ================= UPDATE ORDER (AVAILABLE ON BOTH SYSTEM & ORDER TAKER) ================= */
+function editPendingOrder(i) {
+  let o = db.orders[i];
+  if (!o || isPaid(o)) return;
+  editingOrderIndex = i;
+  editCart = {};
+  editCartNotes = {};
+  window._origOrderCart = {};
+
+  if (!Array.isArray(o._origItems)) {
+    o._origItems = (o.items || []).map(item => ({
+      productId: item.productId,
+      name: item.name,
+      qty: Number(item.qty || 0)
+    }));
+  }
+
+  for (const item of (o.items || [])) {
+    let product = db.products.find(p => p.id === item.productId) || db.products.find(p => p.name === item.name);
+    if (!product) continue;
+    editCart[product.id] = (editCart[product.id] || 0) + Number(item.qty || 0);
+    editCartNotes[product.id] = item.note || '';
+  }
+
+  for (const orig of (o._origItems || [])) {
+    let product = db.products.find(p => p.id === orig.productId) || db.products.find(p => p.name === orig.name);
+    if (product) {
+      window._origOrderCart[product.id] = (window._origOrderCart[product.id] || 0) + Number(orig.qty || 0);
+    }
+  }
+
+  showModal(`
+    <h3>Update Order #${o.id} (Live Sync)</h3>
+    <p class="muted" style="font-size:12px;margin-top:-6px">
+      Add more items (+), update item notes, or update complete order note. Changes sync across System & all Order Takers.
+    </p>
+    <div class="formgrid" style="margin-bottom:12px">
+      <div class="field"><label>Customer Name / Table</label><input class="input" id="editCustName" value="${esc(o.customerName || '')}"></div>
+      <div class="field"><label>Customer Phone</label><input class="input" id="editCustPhone" value="${esc(o.customerPhone || '')}"></div>
+      <div class="field full"><label>📝 Mukammal Order Note (Complete Order Note)</label><input class="input" id="editCompleteOrderNote" value="${esc(o.orderNote || '')}" placeholder="Enter complete order note..."></div>
+    </div>
+    <div id="editOrderItems"></div>
+    <div class="field full" style="margin-top:12px">
+      <label>Add More Products (+)</label>
+      <div style="display:flex;gap:8px">
+        <select class="input" id="editProductSelect" style="flex:1">
+          ${db.products.map(p => `<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('')}
+        </select>
+        <button type="button" class="btn" onclick="addEditOrderItem()">＋ Add</button>
+      </div>
+    </div>
+    <div class="rowline" style="margin-top:12px"><b>Updated Total</b><b class="total" id="editOrderTotal"></b></div>
+    <div class="modalactions">
+      <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn" onclick="savePendingOrder(${i})">✔ Update & Sync Order</button>
+    </div>
+  `);
+  refreshEditOrder();
+}
+
+function refreshEditOrder() {
+  let holder = el('editOrderItems');
+  if (!holder) return;
+  let entries = Object.entries(editCart).filter(([, q]) => q > 0);
+  let total = entries.reduce((sum, [id, q]) => {
+    let p = db.products.find(x => x.id === Number(id));
+    return sum + (p ? p.price * q : 0);
+  }, 0);
+
+  holder.innerHTML = entries.length ? entries.map(([id, q]) => {
+    let p = db.products.find(x => x.id === Number(id));
+    let lockedMin = (window._origOrderCart && window._origOrderCart[id]) || 0;
+    let canMinus = q > lockedMin;
+    return `<div class="cartline">
+      <div class="cartline-top">
+        <div>
+          <b>${esc(p.name)}</b> <span class="tag blue">Qty: ${q}</span>
+          <div class="muted">${money(p.price)} each${lockedMin > 0 ? ` · Punched: <b>${lockedMin}</b>` : ' · Newly added'}</div>
+        </div>
+        <div class="qty">
+          <button type="button" onclick="changeEditQty(${id},-1)" ${canMinus ? '' : 'disabled style="opacity:.35;cursor:not-allowed"'}>−</button>
+          <b>${q}</b>
+          <button type="button" onclick="changeEditQty(${id},1)">+</button>
+          ${lockedMin === 0 ? `<button type="button" class="btn danger sm" style="margin-left:4px" onclick="removeEditItem(${id})">Remove</button>` : ''}
+        </div>
+      </div>
+      <input class="item-note-input" placeholder="✏️ Item note for ${esc(p.name)}..." value="${esc(editCartNotes[id] || '')}" oninput="editCartNotes[${id}]=this.value">
+    </div>`;
+  }).join('') : '<div class="empty">No items in order.</div>';
+
+  el('editOrderTotal').textContent = money(total);
+}
+
+function changeEditQty(id, n) {
+  let current = editCart[id] || 0;
+  let lockedMin = (window._origOrderCart && window._origOrderCart[id]) || 0;
+  if (n < 0 && (current + n) < lockedMin) {
+    alert(`Punchedd quantity (${lockedMin}) cannot be reduced. Only '+' (increase) is allowed.`);
+    return;
+  }
+  editCart[id] = current + n;
+  if (editCart[id] <= 0) {
+    delete editCart[id];
+    delete editCartNotes[id];
+  }
+  refreshEditOrder();
+}
+
+function removeEditItem(id) {
+  let lockedMin = (window._origOrderCart && window._origOrderCart[id]) || 0;
+  if (lockedMin > 0) {
+    alert(`Punchedd items cannot be removed after order entry.`);
+    return;
+  }
+  delete editCart[id];
+  delete editCartNotes[id];
+  refreshEditOrder();
+}
+
+function addEditOrderItem() {
+  let id = Number(el('editProductSelect')?.value);
+  if (!id) return;
+  editCart[id] = (editCart[id] || 0) + 1;
+  refreshEditOrder();
+}
+
+function savePendingOrder(i) {
+  let o = db.orders[i];
+  if (!o || isPaid(o)) return;
+  let items = Object.entries(editCart).filter(([, q]) => q > 0).map(([id, q]) => {
+    let p = db.products.find(x => x.id === Number(id));
+    return p ? { productId: p.id, name: p.name, qty: q, price: p.price, note: (editCartNotes[id] || '').trim() } : null;
+  }).filter(Boolean);
+  if (!items.length) { alert('Order must have at least 1 item.'); return; }
+
+  let oldUsage = o.stockUsage || requiredStockForItems(o.items || []);
+  let newUsage = requiredStockForItems(items);
+  let names = new Set([...Object.keys(oldUsage), ...Object.keys(newUsage)]);
+
+  for (const name of names) {
+    let st = db.stock.find(x => x.name === name);
+    if (!st) { alert(`Stock item "${name}" missing.`); return; }
+    let available = st.qty + Number(oldUsage[name] || 0);
+    if (available < Number(newUsage[name] || 0)) { alert(`Not enough stock for ${name}.`); return; }
+  }
+  for (const name of names) {
+    let st = db.stock.find(x => x.name === name);
+    let delta = Number(oldUsage[name] || 0) - Number(newUsage[name] || 0);
+    if (delta !== 0) {
+      st.qty += delta;
+      db.transactions.push({ date: new Date().toLocaleString(), dateKey: localDateKey(), item: name, qty: delta, reason: `Order #${o.id} updated` });
+    }
+  }
+
+  o.customerName = (el('editCustName')?.value || '').trim();
+  o.customerPhone = (el('editCustPhone')?.value || '').trim();
+  o.orderNote = (el('editCompleteOrderNote')?.value || '').trim();
+  o.items = items;
+  o.total = items.reduce((sum, x) => sum + x.price * x.qty, 0);
+  o._origItems = items.map(x => ({ productId: x.productId, name: x.name, qty: Number(x.qty || 0) }));
+  o.stockUsage = newUsage;
+  o.stockApplied = true;
+  o._updatedAt = Date.now();
+  save(true);
+  closeModal();
+  render();
+  if (!isOrderTaker()) kitchenPrint(o, true);
+}
+
+/* ================= CASH OUT WITH ALL BANKS & EASYPAISA (SYSTEM ONLY) ================= */
+function cashOutOrder(i) {
+  if (isOrderTaker()) return;
+  let o = db.orders[i];
+  if (!o || isPaid(o)) return;
+  showModal(`
+    <h3>Cash Out · Order #${o.id}</h3>
+    <p class="muted">Customer: <b>${esc(o.customerName || 'Walk-in')}</b></p>
+    ${o.orderNote ? `<p><span class="note-pill">📝 ${esc(o.orderNote)}</span></p>` : ''}
+    <p style="font-size:18px">Total Bill: <b style="color:var(--brand)">${money(o.total)}</b></p>
+    <form onsubmit="completeCashOut(event,${i})">
+      <div class="field">
+        <label>Select Payment Account (Cash / EasyPaisa / JazzCash / Bank)</label>
+        <select class="input" name="paymentMethod" required>
+          ${db.banks.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn success">✔ Receive Payment · ${money(o.total)}</button>
+      </div>
+    </form>
+  `);
+}
+
+function completeCashOut(e, i) {
+  e.preventDefault();
+  let o = db.orders[i];
+  if (!o || isPaid(o)) return;
+  let method = String(new FormData(e.target).get('paymentMethod') || 'Cash Counter');
+  let now = new Date();
+  o.paymentStatus = 'paid';
+  o.paymentMethod = method;
+  o.payment = method;
+  o.paidDateKey = localDateKey(now);
+  o.paidAt = now.toLocaleString();
+  o.paidTime = now.toLocaleTimeString();
+  o._updatedAt = Date.now();
+
+  db.transactions.push({
+    date: now.toLocaleString(),
+    dateKey: localDateKey(now),
+    item: `Order #${o.id} → ${method}`,
+    qty: Number(o.total || 0),
+    reason: `Payment received in ${method}`
+  });
+  save(true);
+  closeModal();
+  render();
+}
+
+/* ================= INVENTORY & STOCK EDITING (SYSTEM ONLY) ================= */
+function inventory() {
+  if (isOrderTaker()) return pos();
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>Inventory & Stock Control</h1>
+        <div class="sub">Edit any inventory item quantity, unit, cost, or minimum alert level anytime.</div>
+      </div>
+      <button class="btn" onclick="openStock()">＋ Add New Inventory Item</button>
+    </div>
+    <div class="toolbar">
+      <input class="input" placeholder="Search stock item…" id="stockSearch" oninput="filterStock()">
+      <span class="tag orange">${db.stock.filter(s => s.qty <= s.min).length} Low Stock Items</span>
+    </div>
+    <div id="stockTable">${stockTable()}</div>
+    <div class="card" style="margin-top:18px">
+      <div class="cardtitle">Automatic Stock Movement Log</div>
+      ${table(['Date & Time', 'Item', 'Change', 'Details'], db.transactions.slice(-15).reverse().map(t => `
+        <tr>
+          <td>${esc(t.date)}</td>
+          <td><b>${esc(t.item)}</b></td>
+          <td><span class="tag ${t.qty > 0 ? 'green' : 'red'}">${t.qty > 0 ? '+' : ''}${t.qty}</span></td>
+          <td>${esc(t.reason)}</td>
+        </tr>
+      `))}
+    </div>
+  `;
+}
+
+function stockTable() {
+  return table(['Inventory Item', 'Current Stock', 'Unit Cost', 'Min Alert Level', 'Status', 'Actions'], db.stock.map((s, i) => `
+    <tr>
+      <td><b>${esc(s.name)}</b></td>
+      <td><b>${s.qty.toLocaleString()} ${esc(s.unit)}</b></td>
+      <td>${money(s.cost)}</td>
+      <td>${s.min} ${esc(s.unit)}</td>
+      <td><span class="tag ${s.qty <= s.min ? 'red' : 'green'}">${s.qty <= s.min ? 'Low Stock' : 'Healthy'}</span></td>
+      <td>
+        <button class="btn ghost sm" onclick="editStock(${i})">✏️ Edit Stock</button>
+        <button class="btn danger sm" onclick="deleteRecord('stock',${i})">Delete</button>
+      </td>
+    </tr>
+  `));
+}
+
+function filterStock() {
+  let q = el('stockSearch').value.toLowerCase();
+  el('stockTable').innerHTML = table(['Inventory Item', 'Current Stock', 'Unit Cost', 'Min Alert Level', 'Status', 'Actions'],
+    db.stock.filter(s => s.name.toLowerCase().includes(q)).map(s => {
+      let i = db.stock.indexOf(s);
+      return `<tr>
+        <td><b>${esc(s.name)}</b></td>
+        <td><b>${s.qty.toLocaleString()} ${esc(s.unit)}</b></td>
+        <td>${money(s.cost)}</td>
+        <td>${s.min} ${esc(s.unit)}</td>
+        <td><span class="tag ${s.qty <= s.min ? 'red' : 'green'}">${s.qty <= s.min ? 'Low Stock' : 'Healthy'}</span></td>
+        <td>
+          <button class="btn ghost sm" onclick="editStock(${i})">✏️ Edit Stock</button>
+          <button class="btn danger sm" onclick="deleteRecord('stock',${i})">Delete</button>
+        </td>
+      </tr>`;
+    })
+  );
+}
+
+/* ================= PRODUCTS & MENU (SYSTEM ONLY) ================= */
+function menu() {
+  if (isOrderTaker()) return pos();
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>Products & Menu Catalog</h1>
+        <div class="sub">Add new products or edit existing items & inventory recipes.</div>
+      </div>
+      <button class="btn" onclick="openProduct()">＋ Add New Product</button>
+    </div>
+    <div class="toolbar">
+      <input class="input" id="menuSearch" placeholder="Search products…" oninput="filterMenuTable()">
+      <span class="tag blue">${db.products.length} Active Products</span>
+    </div>
+    <div id="menuTableWrap">${renderMenuTable(db.products)}</div>
+  `;
+}
+
+function renderMenuTable(list) {
+  return table(['ID', 'Product Name', 'Category', 'Sale Price', 'Auto-Inventory Deduction', 'Actions'], list.map(p => {
+    let i = db.products.indexOf(p);
+    let rec = Object.entries(p.recipe || {}).map(([k, v]) => {
+      let st = db.stock.find(x => x.name === k);
+      return `${esc(k)}: ${v}${st ? st.unit : ''}`;
+    }).join(', ') || '<span class="muted">No inventory link</span>';
+    return `<tr>
+      <td>#${p.id}</td>
+      <td><b>${p.emoji || '🍽️'} ${esc(p.name)}</b></td>
+      <td><span class="tag">${esc(p.category)}</span></td>
+      <td><b>${money(p.price)}</b></td>
+      <td>${rec}</td>
+      <td>
+        <button class="btn ghost sm" onclick="editProduct(${i})">Edit</button>
+        <button class="btn danger sm" onclick="deleteRecord('products',${i})">Remove</button>
+      </td>
+    </tr>`;
+  }));
+}
+
+function filterMenuTable() {
+  let q = (el('menuSearch')?.value || '').toLowerCase();
+  el('menuTableWrap').innerHTML = renderMenuTable(db.products.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+}
+
+/* ================= STAFF, FINES & FULL MONTHLY HISTORY (SYSTEM ONLY) ================= */
+function staff() {
+  if (isOrderTaker()) return pos();
+  let totalFines = db.staff.reduce((a, s) => a + (s.logs || []).filter(l => l.type === 'Fine').reduce((x, l) => x + Number(l.amount || 0), 0), 0);
+  let totalMeals = db.staff.reduce((a, s) => a + (s.logs || []).filter(l => l.type === 'Meal / Food').reduce((x, l) => x + Number(l.amount || 0), 0), 0);
+
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>Staff Profiles, Fines & Monthly Mistake History</h1>
+        <div class="sub">Edit Name, CNIC, Phone Number, Joining Date, Photo, and inspect full monthly fines & mistakes history.</div>
+      </div>
+      <button class="btn" onclick="openStaff()">＋ Add New Employee</button>
+    </div>
+
+    <div class="grid stats">
+      ${stats('Total Staff Members', db.staff.length, 'Complete profiles with CNIC', '👥')}
+      ${stats('Total Staff Fines', money(totalFines), 'All recorded penalties', '⚠️')}
+      ${stats('Staff Food / Items', money(totalMeals), 'Consumed items recorded', '🍔')}
+      ${stats('Net Monthly Payroll', money(db.staff.reduce((a, s) => a + (s.salary - s.advance - s.deductions), 0)), 'After fines, meals & advances', '💼')}
+    </div>
+
+    ${table(['ID & Photo', 'Name, CNIC, Phone & Joining Date', 'Role', 'Fines & Food Consumed', 'Salary & Net Payable', 'Actions'], db.staff.map((s, i) => {
+      let fineSum = (s.logs || []).filter(l => l.type === 'Fine').reduce((a, l) => a + Number(l.amount || 0), 0);
+      let mealSum = (s.logs || []).filter(l => l.type === 'Meal / Food').reduce((a, l) => a + Number(l.amount || 0), 0);
+      let net = s.salary - s.advance - s.deductions;
+      let avatarHtml = s.photo
+        ? `<img src="${s.photo}" class="staff-photo" alt="${esc(s.name)}">`
+        : `<div class="staff-photo">${esc(s.name.slice(0, 2).toUpperCase())}</div>`;
+
+      return `<tr>
+        <td>
+          <div class="staff-cell">
+            ${avatarHtml}
+            <div><span class="tag blue">${esc(s.id)}</span><br><b style="font-size:13px">${esc(s.name)}</b></div>
+          </div>
+        </td>
+        <td>
+          <div><b>CNIC:</b> ${esc(s.cnic || 'Not set')}</div>
+          <div><b>Phone:</b> ${esc(s.phone || 'Not set')}</div>
+          <div class="muted"><b>Joined:</b> ${esc(s.joinDate || 'Not set')}</div>
+        </td>
+        <td><b>${esc(s.role)}</b></td>
+        <td>
+          <div><span class="tag red">Fines: ${money(fineSum)}</span></div>
+          <div style="margin-top:4px"><span class="tag orange">Food/Items: ${money(mealSum)}</span></div>
+        </td>
+        <td>
+          <div>Basic: ${money(s.salary)}</div>
+          <div style="color:var(--green);font-weight:800">Net: ${money(net)}</div>
+        </td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn sm" onclick="openStaffLog(${i})">＋ Fine / Mistake</button>
+            <button class="btn blue sm" onclick="viewStaffProfile(${i})">📜 Monthly History</button>
+            <button class="btn ghost sm" onclick="editStaff(${i})">✏️ Edit Staff</button>
+            <button class="btn danger sm" onclick="deleteRecord('staff',${i})">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+    }))}
+  `;
+}
+
+function openStaffLog(i) {
+  let s = db.staff[i];
+  showModal(`
+    <h3>Record Staff Fine, Mistake or Food Consumed</h3>
+    <p class="muted" style="margin-top:-6px">Employee: <b>${esc(s.name)} (${esc(s.id)})</b> · CNIC: ${esc(s.cnic || 'N/A')}</p>
+    <form onsubmit="saveStaffLog(event,${i})">
+      <div class="formgrid">
+        <div class="field">
+          <label>Record Type</label>
+          <select class="input" name="type" id="staffLogType" onchange="toggleStaffProductSelect()">
+            <option value="Fine">Penalty / Mistake / Fine</option>
+            <option value="Meal / Food">Food / Item Consumed</option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input class="input" type="date" name="dateKey" value="${localDateKey()}" required></div>
+        <div class="field full" id="staffProductPicker" style="display:none">
+          <label>Select Menu Item (Auto-fills price & deducts stock)</label>
+          <select class="input" id="staffMenuChoice" onchange="fillStaffMealPrice()">
+            <option value="">-- Custom entry --</option>
+            ${db.products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${esc(p.name)}">${esc(p.name)} (${money(p.price)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="field full"><label>Mistake / Fine / Item Description</label><input class="input" name="detail" id="staffLogDetail" placeholder="e.g. Late arrival, wrong order, breakage..." required></div>
+        <div class="field full"><label>Fine / Deduction Amount (Rs.)</label><input class="input" name="amount" id="staffLogAmount" type="number" min="0" required></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save to History</button>
+      </div>
+    </form>
+  `);
+}
+
+function toggleStaffProductSelect() {
+  let t = el('staffLogType')?.value;
+  if (el('staffProductPicker')) el('staffProductPicker').style.display = t === 'Meal / Food' ? 'grid' : 'none';
+}
+
+function fillStaffMealPrice() {
+  let sel = el('staffMenuChoice');
+  let opt = sel?.options[sel.selectedIndex];
+  if (!opt || !opt.value) return;
+  el('staffLogDetail').value = opt.dataset.name;
+  el('staffLogAmount').value = opt.dataset.price;
+}
+
+function saveStaffLog(e, i) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let type = String(f.get('type'));
+  let dateKey = String(f.get('dateKey') || localDateKey());
+  let detail = String(f.get('detail')).trim();
+  let amount = Number(f.get('amount') || 0);
+  let prodId = Number(el('staffMenuChoice')?.value || 0);
+
+  if (type === 'Meal / Food' && prodId) {
+    let prod = db.products.find(p => p.id === prodId);
+    if (prod && prod.recipe) {
+      for (const [ing, qty] of Object.entries(prod.recipe)) {
+        let st = db.stock.find(x => x.name === ing);
+        if (st && st.qty >= qty) {
+          st.qty -= qty;
+          db.transactions.push({ date: new Date().toLocaleString(), dateKey, item: ing, qty: -qty, reason: `Staff meal (${db.staff[i].name}): ${prod.name}` });
+        }
+      }
+    }
+  }
+
+  db.staff[i].logs = db.staff[i].logs || [];
+  db.staff[i].logs.push({ date: dateKey, dateKey, type, detail, amount });
+  db.staff[i].deductions = Number(db.staff[i].deductions || 0) + amount;
+  save(true);
+  closeModal();
+  render();
+}
+
+function viewStaffProfile(i) {
+  let s = db.staff[i];
+  let currentMonth = localDateKey().slice(0, 7);
+  showModal(`
+    <h3>📜 ${esc(s.name)} (${esc(s.id)}) — Monthly History</h3>
+    <p class="muted" style="margin-top:-6px">CNIC: <b>${esc(s.cnic || 'N/A')}</b> · Phone: <b>${esc(s.phone || 'N/A')}</b> · Joined: <b>${esc(s.joinDate || 'N/A')}</b></p>
+    <div class="toolbar">
+      <label style="font-weight:700;font-size:12px">Filter by Month:</label>
+      <input class="input" type="month" id="staffHistoryMonth" value="${currentMonth}" onchange="renderStaffHistoryTable(${i})">
+      <button type="button" class="btn secondary sm" onclick="el('staffHistoryMonth').value='';renderStaffHistoryTable(${i})">Show All Time</button>
+    </div>
+    <div id="staffHistoryTableWrap"></div>
+    <div class="modalactions"><button class="btn secondary" onclick="closeModal()">Close</button></div>
+  `);
+  renderStaffHistoryTable(i);
+}
+
+function renderStaffHistoryTable(i) {
+  let s = db.staff[i];
+  let monthFilter = el('staffHistoryMonth')?.value || '';
+  let logs = (s.logs || []).filter(l => !monthFilter || (l.dateKey || l.date || '').startsWith(monthFilter));
+  let totalFines = logs.filter(l => l.type === 'Fine').reduce((a, l) => a + Number(l.amount || 0), 0);
+  let totalFood = logs.filter(l => l.type !== 'Fine').reduce((a, l) => a + Number(l.amount || 0), 0);
+
+  el('staffHistoryTableWrap').innerHTML = `
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <span class="tag red">Mistakes / Fines (${monthFilter || 'All'}): ${money(totalFines)}</span>
+      <span class="tag orange">Food / Items (${monthFilter || 'All'}): ${money(totalFood)}</span>
+      <span class="tag blue">Total Entries: ${logs.length}</span>
+    </div>
+    ${table(['Date', 'Type', 'Mistake / Detail', 'Fine / Amount', 'Action'], logs.slice().reverse().map((l) => {
+      let realIdx = s.logs.indexOf(l);
+      return `<tr>
+        <td>${esc(l.date)}</td>
+        <td><span class="tag ${l.type === 'Fine' ? 'red' : 'orange'}">${esc(l.type)}</span></td>
+        <td style="white-space:normal">${esc(l.detail)}</td>
+        <td><b>${money(l.amount)}</b></td>
+        <td><button class="btn danger sm" onclick="deleteStaffLogEntry(${i},${realIdx})">Delete</button></td>
+      </tr>`;
+    }))}
+  `;
+}
+
+function deleteStaffLogEntry(staffIdx, logIdx) {
+  if (!confirm('Remove this fine/history entry?')) return;
+  let entry = db.staff[staffIdx].logs[logIdx];
+  if (entry) {
+    db.staff[staffIdx].deductions = Math.max(0, Number(db.staff[staffIdx].deductions || 0) - Number(entry.amount || 0));
+    db.staff[staffIdx].logs.splice(logIdx, 1);
+    save(true);
+    renderStaffHistoryTable(staffIdx);
+    render();
+  }
+}
+
+/* ================= REPORTS, ALL BANKS & EASYPAISA HISAB (SYSTEM ONLY) ================= */
+function getFilteredOrders(period, refValue) {
+  if (period === 'daily') return db.orders.filter(o => orderDateKey(o) === refValue);
+  if (period === 'weekly') {
+    let end = new Date(refValue + 'T23:59:59');
+    let start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    start.setHours(0, 0, 0, 0);
+    return db.orders.filter(o => {
+      let k = orderDateKey(o);
+      if (!k) return false;
+      let d = new Date(k + 'T12:00:00');
+      return d >= start && d <= end;
+    });
+  }
+  if (period === 'monthly') return db.orders.filter(o => orderDateKey(o).startsWith(refValue));
+  return db.orders;
+}
+
+function buildPeriodSummary(period, refValue) {
+  let orders = getFilteredOrders(period, refValue);
+  let paidOrders = orders.filter(isPaid);
+  let pendingOrders = orders.filter(o => !isPaid(o));
+  let byItem = {};
+  for (const o of orders) {
+    for (const item of (o.items || [])) {
+      let name = item.name || 'Item';
+      if (!byItem[name]) byItem[name] = { qty: 0, orderCount: 0, amount: 0 };
+      byItem[name].qty += Number(item.qty || 0);
+      byItem[name].orderCount += 1;
+      byItem[name].amount += Number(item.price || 0) * Number(item.qty || 0);
+    }
+  }
+  let items = Object.entries(byItem).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.qty - a.qty);
+  let totalOrderValue = orders.reduce((a, o) => a + Number(o.total || 0), 0);
+  let collected = paidOrders.reduce((a, o) => a + Number(o.total || 0), 0);
+  let pending = pendingOrders.reduce((a, o) => a + Number(o.total || 0), 0);
+  let totalUnits = items.reduce((a, x) => a + x.qty, 0);
+  let bankTotals = getBankTotals(paidOrders);
+
+  return { orders, paidOrders, pendingOrders, items, totalOrderValue, collected, pending, totalUnits, bankTotals };
+}
+
+function finance() {
+  if (isOrderTaker()) return pos();
+  let today = localDateKey();
+  let currentMonth = today.slice(0, 7);
+
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>All Banks, EasyPaisa & Sales Sheets</h1>
+        <div class="sub">Complete Daily, Weekly & Monthly accounting showing exact amounts in every Bank, EasyPaisa, JazzCash & Cash.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn secondary" onclick="openAddBank()">＋ Add New Bank / Wallet</button>
+        <button class="btn success" onclick="downloadAutoSheet()">📥 Download Sheet (CSV/Excel)</button>
+        <button class="btn" onclick="printPeriodSheet()">🖨 Print Sheet</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tabbtn ${reportTab === 'daily' ? 'active' : ''}" onclick="setReportTab('daily')">📅 Daily Hisab</button>
+      <button class="tabbtn ${reportTab === 'weekly' ? 'active' : ''}" onclick="setReportTab('weekly')">📆 Weekly Hisab (7 Days)</button>
+      <button class="tabbtn ${reportTab === 'monthly' ? 'active' : ''}" onclick="setReportTab('monthly')">🗓 Monthly Hisab</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="toolbar" style="margin-bottom:0">
+        <label style="font-weight:750">Select ${reportTab === 'monthly' ? 'Month' : (reportTab === 'weekly' ? 'Week Ending Date' : 'Date')}:</label>
+        ${reportTab === 'monthly'
+          ? `<input class="input" type="month" id="periodPicker" value="${currentMonth}" onchange="refreshPeriodView()">`
+          : `<input class="input" type="date" id="periodPicker" value="${today}" onchange="refreshPeriodView()">`
+        }
+      </div>
+    </div>
+
+    <div id="periodSheetContainer"></div>
+  `;
+  refreshPeriodView();
+}
+
+function setReportTab(tab) { reportTab = tab; finance(); }
+
+function refreshPeriodView() {
+  let val = el('periodPicker')?.value || (reportTab === 'monthly' ? localDateKey().slice(0, 7) : localDateKey());
+  let r = buildPeriodSummary(reportTab, val);
+
+  el('periodSheetContainer').innerHTML = `
+    <div class="grid stats">
+      ${stats('Total Sale Value', money(r.totalOrderValue), r.orders.length + ' total orders', '📊')}
+      ${stats('Total Collected (All Banks)', money(r.collected), r.paidOrders.length + ' paid orders', '💰')}
+      ${stats('Total Items Sold', r.totalUnits + ' pcs', r.items.length + ' unique products', '🍽️')}
+      ${stats('Pending Unpaid Bills', money(r.pending), r.pendingOrders.length + ' orders pending', '⏳')}
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="cardtitle">
+        <span>🏦 Bank-Wise & Mobile Wallet Hisab (${reportTab.toUpperCase()} · ${val})</span>
+        <span class="tag green">Auto-Calculated</span>
+      </div>
+      <div class="bank-grid" style="margin-bottom:0">
+        ${Object.entries(r.bankTotals).map(([bank, amt]) => `
+          <div class="bank-card">
+            <small>${esc(bank)}</small>
+            <b style="color:${amt > 0 ? 'var(--green)' : 'var(--ink)'}">${money(amt)}</b>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="cardtitle">Item-Wise Sales Sheet (${val})</div>
+      ${table(['Product Name', 'Orders Count', 'Quantity Sold', 'Total Sale Amount'], r.items.map(x => `
+        <tr>
+          <td><b>${esc(x.name)}</b></td>
+          <td>${x.orderCount} orders</td>
+          <td><span class="tag blue">${x.qty} sold</span></td>
+          <td><b>${money(x.amount)}</b></td>
+        </tr>
+      `))}
+    </div>
+
+    <div class="card">
+      <div class="cardtitle">Orders & Bank Payment Register (${r.orders.length})</div>
+      ${table(['Order #', 'Date & Time', 'Customer', 'Order Taker', 'Payment Account', 'Total', 'Actions'], r.orders.slice().reverse().map(o => {
+        let idx = db.orders.indexOf(o);
+        return `<tr>
+          <td><b>#${o.id}</b></td>
+          <td>${esc(o.date)} ${esc(o.time)}</td>
+          <td><b>${esc(o.customerName || 'Walk-in')}</b><br><span class="muted">${esc(o.customerPhone || '')}</span></td>
+          <td><span class="tag blue">${esc(o.takenBy || 'System')}</span></td>
+          <td>${orderStatus(o)}</td>
+          <td><b>${money(o.total)}</b></td>
+          <td>${orderActions(idx)}</td>
+        </tr>`;
+      }))}
+    </div>
+  `;
+}
+
+function openAddBank() {
+  let name = prompt('Enter new Bank or Wallet name (e.g. Faysal Bank, Askari Bank, Raast):');
+  if (!name || !name.trim()) return;
+  let clean = name.trim();
+  if (!db.banks.includes(clean)) {
+    db.banks.push(clean);
+    save(true);
+    render();
+  }
+}
+
+function downloadAutoSheet() {
+  let val = el('periodPicker')?.value || (reportTab === 'monthly' ? localDateKey().slice(0, 7) : localDateKey());
+  let r = buildPeriodSummary(reportTab, val);
+  let restName = (db.settings && db.settings.name) || 'TIAR Restaurant';
+
+  let lines = [
+    `"${restName} - ${reportTab.toUpperCase()} HISAB SHEET (${val})"`,
+    `"Total Orders","${r.orders.length}"`,
+    `"Total Items Sold","${r.totalUnits}"`,
+    `"Total Sale Value (PKR)","${r.totalOrderValue}"`,
+    `"Collected Paid Amount (PKR)","${r.collected}"`,
+    `"Pending Unpaid Amount (PKR)","${r.pending}"`,
+    '',
+    '"BANK & WALLET BREAKDOWN"',
+    '"Bank / Account Name","Collected Amount (PKR)"'
+  ];
+  for (const [bank, amt] of Object.entries(r.bankTotals)) {
+    lines.push(`"${bank.replace(/"/g, '""')}","${amt}"`);
+  }
+  lines.push('', '"ITEM-WISE SALES BREAKDOWN"', '"Product Name","Orders Count","Quantity Sold","Total Amount (PKR)"');
+  for (const x of r.items) {
+    lines.push(`"${x.name.replace(/"/g, '""')}","${x.orderCount}","${x.qty}","${x.amount}"`);
+  }
+  lines.push('', '"ORDER DETAILS"', '"Order ID","Date","Time","Customer","Phone","Order Taker","Payment Account","Total (PKR)"');
+  for (const o of r.orders) {
+    lines.push(`"#${o.id}","${o.date}","${o.time}","${(o.customerName || 'Walk-in').replace(/"/g, '""')}","${o.customerPhone || ''}","${o.takenBy || 'System'}","${isPaid(o) ? (o.paymentMethod || o.payment) : 'Pending'}","${o.total}"`);
+  }
+
+  let blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `TIAR_Restaurant_${reportTab}_Hisab_${val}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function printPeriodSheet() {
+  let val = el('periodPicker')?.value || (reportTab === 'monthly' ? localDateKey().slice(0, 7) : localDateKey());
+  let r = buildPeriodSummary(reportTab, val);
+  let restName = (db.settings && db.settings.name) || 'TIAR Restaurant';
+  let bankRows = Object.entries(r.bankTotals).map(([b, a]) => `<tr><td>${esc(b)}</td><td><b>${money(a)}</b></td></tr>`).join('');
+  let itemRows = r.items.map(x => `<tr><td>${esc(x.name)}</td><td>${x.orderCount}</td><td>${x.qty}</td><td><b>${money(x.amount)}</b></td></tr>`).join('');
+
+  let html = `
+    <h2>${esc(restName)}</h2>
+    <h3 style="text-align:center">${reportTab.toUpperCase()} BANK & SALES SHEET (${esc(val)})</h3>
+    <p><b>Total Sale:</b> ${money(r.totalOrderValue)} &nbsp;|&nbsp; <b>Collected:</b> ${money(r.collected)} &nbsp;|&nbsp; <b>Pending:</b> ${money(r.pending)}</p>
+    <div class="line"></div>
+    <h4>Bank, EasyPaisa & Cash Summary</h4>
+    <table><thead><tr><th>Bank / Wallet</th><th>Amount Received</th></tr></thead><tbody>${bankRows}</tbody></table>
+    <div class="line"></div>
+    <h4>Products Sold Summary</h4>
+    <table><thead><tr><th>Product</th><th>Orders</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${itemRows || '<tr><td colspan="4">No items sold</td></tr>'}</tbody></table>
+  `;
+  printDocument('Daily Sales Report ' + val, html, true);
+}
+
+/* ================= CLOUD SYNC, ORDER TAKER ACCOUNTS & FULL BACKUP SYSTEM (SYSTEM ONLY) ================= */
+function settings() {
+  if (isOrderTaker()) return pos();
+  let currentRoom = (db.settings && db.settings.syncRoom) || DEFAULT_SYNC_ROOM;
+  const shareUrl = window.location.href.split('?')[0] + '?sync=' + encodeURIComponent(currentRoom);
+
+  el('view').innerHTML = `
+    <div class="pagehead">
+      <div>
+        <h1>Cloud Sync, Order Taker Accounts & Full Backup System</h1>
+        <div class="sub">Publish on GitHub Pages and share the live link with all Order Takers — orders sync automatically across all devices!</div>
+      </div>
+    </div>
+
+    <div class="grid cols">
+      <div class="card">
+        <div class="cardtitle">
+          <span>👤 Order Taker Accounts</span>
+          <button class="btn sm" onclick="createOrderTakerAccount()">＋ Create Order Taker Account</button>
+        </div>
+        <p class="muted" style="font-size:12px">
+          Creating a new Order Taker account requires password <b>00117</b>. Default Order Taker login is username <b>ordertaker</b> and password <b>123</b>.
+        </p>
+
+        ${table(['Name', 'Username', 'Password', 'Actions'], db.users.map((u, i) => `
+          <tr>
+            <td><b>${esc(u.name)}</b></td>
+            <td><span class="tag blue">${esc(u.username)}</span></td>
+            <td><code>${esc(u.password)}</code></td>
+            <td>
+              <button class="btn danger sm" onclick="deleteOrderTaker(${i})">Delete</button>
+            </td>
+          </tr>
+        `))}
+      </div>
+
+      <div class="card">
+        <div class="cardtitle">☁️ GitHub Live Multi-Device Sync</div>
+        <p class="muted" style="font-size:12px">
+          All devices opening your GitHub Pages link automatically connect to the same Cloud Sync Channel so System and every Order Taker see live orders.
+        </p>
+        <div class="field">
+          <label>Restaurant Cloud Sync Code</label>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="syncRoomInput" style="flex:1" value="${esc(currentRoom)}">
+            <button class="btn" onclick="saveSyncRoom()">Update Code</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Direct Shareable Link for Mobile Order Takers</label>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="shareLinkBox" style="flex:1;font-size:11px" readonly value="${esc(shareUrl)}">
+            <button class="btn blue sm" onclick="copyShareLink()">📋 Copy Link</button>
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+        <div class="cardtitle">💾 Complete Backup & Restore System</div>
+        <p class="muted" style="font-size:12px">
+          Download full restaurant backup (Orders, Staff, CNIC, Fines, Inventory, Menu, Banks & Accounts) or restore anytime.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn success" onclick="exportData()">📥 Download Full Backup (.JSON)</button>
+          <button class="btn secondary" onclick="document.getElementById('importFile').click()">📤 Restore Backup (.JSON)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+        <div class="cardtitle">🔐 Security Passwords & Reset</div>
+        <div class="rowline"><span>Login as System Password:</span><b>7110</b></div>
+        <div class="rowline"><span>Create Account & Reset Password:</span><b>00117</b></div>
+        <div style="margin-top:12px">
+          <button class="btn danger" onclick="secureReset()">⚠ Reset All Software Data (Requires 00117)</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyShareLink() {
+  const box = el('shareLinkBox');
+  if (!box) return;
+  box.select();
+  navigator.clipboard?.writeText(box.value);
+  alert('Live link copied! Send this link to your Order Takers on WhatsApp.');
+}
+
+function saveSyncRoom() {
+  let code = (el('syncRoomInput')?.value || '').trim() || DEFAULT_SYNC_ROOM;
+  db.settings = { ...(db.settings || {}), syncRoom: code };
+  save(true);
+  updateSyncBadge();
+  pullFromCloudSync();
+  render();
+  alert('Cloud Sync updated to: ' + code);
+}
+
+function createOrderTakerAccount() {
+  let pwd = prompt('Security Check: Enter Password (00117) to create an Order Taker account:');
+  if (pwd === null) return;
+  if (pwd.trim() !== ACCOUNT_AND_RESET_PASSWORD) {
+    alert('Incorrect Password! Account creation denied.');
+    return;
+  }
+  showModal(`
+    <h3>Create Order Taker Account</h3>
+    <form onsubmit="saveOrderTakerAccount(event)">
+      <div class="formgrid">
+        <div class="field full"><label>Order Taker Full Name</label><input class="input" name="name" placeholder="e.g. Bilal Waiter" required></div>
+        <div class="field"><label>Login Username</label><input class="input" name="username" placeholder="e.g. bilal01" required></div>
+        <div class="field"><label>Login Password</label><input class="input" name="password" type="text" placeholder="Set password for Order Taker" required></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Create & Sync Account</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveOrderTakerAccount(e) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let username = String(f.get('username')).trim();
+  if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+    alert('Username already exists!');
+    return;
+  }
+  db.users.push({
+    name: String(f.get('name')).trim(),
+    username,
+    password: String(f.get('password')).trim(),
+    role: 'Order Taker'
+  });
+  save(true);
+  closeModal();
+  render();
+}
+
+function deleteOrderTaker(i) {
+  let pwd = prompt('Enter password (00117) to delete this Order Taker account:');
+  if (pwd !== ACCOUNT_AND_RESET_PASSWORD) {
+    alert('Incorrect password.');
+    return;
+  }
+  db.users.splice(i, 1);
+  save(true);
+  render();
+}
+
+function secureReset() {
+  let code = prompt('Enter Reset Security Password (00117) to reset all software data:');
+  if (code === null) return;
+  if (code.trim() !== ACCOUNT_AND_RESET_PASSWORD) {
+    alert('Incorrect Password! Reset cancelled.');
+    return;
+  }
+  if (!confirm('Are you sure you want to reset all orders, stock, and records?')) return;
+  let keepRoom = db.settings?.syncRoom || DEFAULT_SYNC_ROOM;
+  db = structuredClone(initial);
+  db.settings.syncRoom = keepRoom;
+  cart = {};
+  cartNotes = {};
+  save(true);
+  render();
+  alert('Software data has been reset.');
+}
+
+/* ================= COMMON MODALS ================= */
+function showModal(html) { el('modal').innerHTML = html; el('modalback').style.display = 'flex'; }
+function closeModal() { el('modalback').style.display = 'none'; }
+el('modalback').addEventListener('click', e => { if (e.target === el('modalback')) closeModal(); });
+
+function openProduct() {
+  showModal(`
+    <h3>Add New Product to Menu</h3>
+    <form onsubmit="saveProduct(event)">
+      <div class="formgrid">
+        <div class="field"><label>Product Name</label><input class="input" name="name" required></div>
+        <div class="field"><label>Category</label><input class="input" name="category" required></div>
+        <div class="field"><label>Selling Price (Rs.)</label><input class="input" name="price" type="number" min="1" required></div>
+        <div class="field"><label>Emoji Icon</label><input class="input" name="emoji" value="🍽️"></div>
+        <div class="field full">
+          <label>Auto-Deduct Inventory Item on Sale</label>
+          <select class="input" name="stockLink">
+            <option value="">-- Optional: Select Inventory Stock Item --</option>
+            ${db.stock.map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${x.qty} ${esc(x.unit)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="field full">
+          <label>Quantity Deducted Per Sale</label>
+          <input class="input" name="stockQty" type="number" min="0.001" step="any" value="1">
+        </div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save Product</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveProduct(e) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let recipe = {};
+  let link = String(f.get('stockLink') || '');
+  let amount = Number(f.get('stockQty') || 1);
+  if (link && amount > 0) recipe[link] = amount;
+  db.products.push({
+    id: Math.max(0, ...db.products.map(p => p.id)) + 1,
+    name: String(f.get('name')).trim(),
+    category: String(f.get('category')).trim(),
+    price: Number(f.get('price')),
+    emoji: String(f.get('emoji') || '🍽️').trim(),
+    recipe
+  });
+  save(true);
+  closeModal();
+  render();
+}
+
+function editProduct(i) {
+  let p = db.products[i];
+  let first = Object.keys(p.recipe || {})[0] || '';
+  let firstQty = first ? (p.recipe || {})[first] : 1;
+  showModal(`
+    <h3>Edit Product</h3>
+    <form onsubmit="updateProduct(event,${i})">
+      <div class="formgrid">
+        <div class="field"><label>Product Name</label><input class="input" name="name" value="${esc(p.name)}" required></div>
+        <div class="field"><label>Category</label><input class="input" name="category" value="${esc(p.category)}" required></div>
+        <div class="field"><label>Price (Rs.)</label><input class="input" name="price" type="number" min="1" value="${p.price}" required></div>
+        <div class="field"><label>Emoji</label><input class="input" name="emoji" value="${esc(p.emoji || '🍽️')}"></div>
+        <div class="field full">
+          <label>Primary Inventory Link</label>
+          <select class="input" name="stockLink">
+            <option value="">Keep JSON recipe below</option>
+            ${db.stock.map(x => `<option value="${esc(x.name)}" ${first === x.name ? 'selected' : ''}>${esc(x.name)} (${x.qty} ${esc(x.unit)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="field full"><label>Quantity Deducted Per Sale</label><input class="input" name="stockQty" type="number" min="0.001" step="any" value="${firstQty}"></div>
+        <div class="field full"><label>Recipe JSON</label><textarea class="input" name="recipe" rows="3">${esc(JSON.stringify(p.recipe || {}, null, 2))}</textarea></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Update Product</button>
+      </div>
+    </form>
+  `);
+}
+
+function updateProduct(e, i) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let recipe;
+  try { recipe = JSON.parse(f.get('recipe') || '{}'); } catch (_) { alert('Invalid JSON'); return; }
+  let link = String(f.get('stockLink') || '');
+  let amount = Number(f.get('stockQty') || 1);
+  if (link && amount > 0) {
+    let first = Object.keys(recipe)[0];
+    if (first && first !== link) delete recipe[first];
+    recipe[link] = amount;
+  }
+  db.products[i] = { ...db.products[i], name: String(f.get('name')).trim(), category: String(f.get('category')).trim(), price: Number(f.get('price')), emoji: String(f.get('emoji') || '🍽️').trim(), recipe };
+  save(true);
+  closeModal();
+  render();
+}
+
+function openStock() {
+  showModal(`
+    <h3>Add Inventory Stock</h3>
+    <form onsubmit="addStock(event)">
+      <div class="formgrid">
+        <div class="field full">
+          <label>Ingredient / Stock Item Name</label>
+          <input class="input" name="name" list="stockNames" required>
+          <datalist id="stockNames">${db.stock.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>
+        </div>
+        <div class="field"><label>Quantity to Add</label><input class="input" name="qty" type="number" min="0.001" step="any" required></div>
+        <div class="field"><label>Unit</label><input class="input" name="unit" placeholder="g, kg, ml, pcs" required></div>
+        <div class="field"><label>Cost Per Unit (Rs.)</label><input class="input" name="cost" type="number" min="0" step="any" value="0"></div>
+        <div class="field"><label>Min Alert Level</label><input class="input" name="min" type="number" min="0" step="any" value="10"></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save Stock</button>
+      </div>
+    </form>
+  `);
+}
+
+function addStock(e) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let name = String(f.get('name')).trim(), unit = String(f.get('unit')).trim(), q = Number(f.get('qty')), cost = Number(f.get('cost') || 0), min = Number(f.get('min') || 0);
+  let s = db.stock.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (s) { s.qty += q; if (cost) s.cost = cost; if (min) s.min = min; }
+  else { s = { name, qty: q, unit, cost, min }; db.stock.push(s); }
+  db.transactions.push({ date: new Date().toLocaleString(), dateKey: localDateKey(), item: s.name, qty: q, reason: 'Manual stock added' });
+  save(true);
+  closeModal();
+  render();
+}
+
+function editStock(i) {
+  let x = db.stock[i];
+  showModal(`
+    <h3>✏️ Edit Inventory Item</h3>
+    <form onsubmit="updateStock(event,${i})">
+      <div class="formgrid">
+        <div class="field"><label>Inventory Item Name</label><input class="input" name="name" value="${esc(x.name)}" required></div>
+        <div class="field"><label>Unit (g, ml, pcs, kg)</label><input class="input" name="unit" value="${esc(x.unit)}" required></div>
+        <div class="field"><label>Available Quantity</label><input class="input" name="qty" type="number" step="any" value="${x.qty}" required></div>
+        <div class="field"><label>Unit Cost (Rs.)</label><input class="input" name="cost" type="number" step="any" value="${x.cost}" required></div>
+        <div class="field full"><label>Minimum Alert Level</label><input class="input" name="min" type="number" step="any" value="${x.min}" required></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save Changes</button>
+      </div>
+    </form>
+  `);
+}
+
+function updateStock(e, i) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  let oldQty = db.stock[i].qty;
+  let newQty = +f.get('qty');
+  db.stock[i] = { name: String(f.get('name')).trim(), unit: String(f.get('unit')).trim(), qty: newQty, cost: +f.get('cost'), min: +f.get('min') };
+  if (oldQty !== newQty) {
+    db.transactions.push({ date: new Date().toLocaleString(), dateKey: localDateKey(), item: db.stock[i].name, qty: newQty - oldQty, reason: 'Inventory edited manually' });
+  }
+  save(true);
+  closeModal();
+  render();
+}
+
+function readPhotoFile(inputEl, hiddenId) {
+  let file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  let reader = new FileReader();
+  reader.onload = function(ev) {
+    let img = new Image();
+    img.onload = function() {
+      let canvas = document.createElement('canvas');
+      canvas.width = 140; canvas.height = 140;
+      let ctx = canvas.getContext('2d');
+      let minSide = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - minSide)/2, (img.height - minSide)/2, minSide, minSide, 0, 0, 140, 140);
+      el(hiddenId).value = canvas.toDataURL('image/jpeg', 0.75);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openStaff() {
+  let nextId = 'TIAR-' + String(db.staff.length + 1).padStart(3, '0');
+  showModal(`
+    <h3>Register New Employee</h3>
+    <form onsubmit="saveStaff(event)">
+      <div class="formgrid">
+        <div class="field"><label>Employee ID</label><input class="input" name="id" value="${nextId}" required></div>
+        <div class="field"><label>Full Name</label><input class="input" name="name" required></div>
+        <div class="field"><label>Role / Designation</label><input class="input" name="role" required></div>
+        <div class="field"><label>CNIC Number</label><input class="input" name="cnic" placeholder="35202-1234567-1" required></div>
+        <div class="field"><label>Phone Number</label><input class="input" name="phone" placeholder="0300-1234567" required></div>
+        <div class="field"><label>Joining Date</label><input class="input" type="date" name="joinDate" value="${localDateKey()}" required></div>
+        <div class="field"><label>Monthly Salary (Rs.)</label><input class="input" name="salary" type="number" min="0" required></div>
+        <div class="field"><label>Photo</label><input class="input" type="file" accept="image/*" onchange="readPhotoFile(this,'newStaffPhoto')"><input type="hidden" name="photo" id="newStaffPhoto"></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save Employee</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveStaff(e) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  db.staff.push({
+    id: String(f.get('id')).trim(),
+    name: String(f.get('name')).trim(),
+    role: String(f.get('role')).trim(),
+    cnic: String(f.get('cnic')).trim(),
+    phone: String(f.get('phone')).trim(),
+    joinDate: String(f.get('joinDate')),
+    photo: String(f.get('photo') || ''),
+    salary: Number(f.get('salary') || 0),
+    advance: 0,
+    deductions: 0,
+    logs: []
+  });
+  save(true);
+  closeModal();
+  render();
+}
+
+function editStaff(i) {
+  let s = db.staff[i];
+  showModal(`
+    <h3>✏️ Edit Employee Profile</h3>
+    <form onsubmit="updateStaff(event,${i})">
+      <div class="formgrid">
+        <div class="field"><label>Employee ID</label><input class="input" name="id" value="${esc(s.id)}" required></div>
+        <div class="field"><label>Full Name</label><input class="input" name="name" value="${esc(s.name)}" required></div>
+        <div class="field"><label>Role / Designation</label><input class="input" name="role" value="${esc(s.role)}" required></div>
+        <div class="field"><label>CNIC Number</label><input class="input" name="cnic" value="${esc(s.cnic || '')}" required></div>
+        <div class="field"><label>Phone Number</label><input class="input" name="phone" value="${esc(s.phone || '')}" required></div>
+        <div class="field"><label>Joining Date</label><input class="input" type="date" name="joinDate" value="${esc(s.joinDate || localDateKey())}" required></div>
+        <div class="field"><label>Monthly Salary (Rs.)</label><input class="input" name="salary" type="number" value="${s.salary}" required></div>
+        <div class="field"><label>Advance Taken (Rs.)</label><input class="input" name="advance" type="number" value="${s.advance || 0}" required></div>
+        <div class="field full"><label>Update Photo</label><input class="input" type="file" accept="image/*" onchange="readPhotoFile(this,'editStaffPhoto')"><input type="hidden" name="photo" id="editStaffPhoto" value="${esc(s.photo || '')}"></div>
+      </div>
+      <div class="modalactions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn">Save Employee Changes</button>
+      </div>
+    </form>
+  `);
+}
+
+function updateStaff(e, i) {
+  e.preventDefault();
+  let f = new FormData(e.target);
+  db.staff[i] = {
+    ...db.staff[i],
+    id: String(f.get('id')).trim(),
+    name: String(f.get('name')).trim(),
+    role: String(f.get('role')).trim(),
+    cnic: String(f.get('cnic')).trim(),
+    phone: String(f.get('phone')).trim(),
+    joinDate: String(f.get('joinDate')),
+    photo: String(f.get('photo') || ''),
+    salary: Number(f.get('salary') || 0),
+    advance: Number(f.get('advance') || 0)
+  };
+  save(true);
+  closeModal();
+  render();
+}
+
+function deleteRecord(key, i) {
+  if (confirm('Delete this record?')) {
+    db[key].splice(i, 1);
+    save(true);
+    render();
+  }
+}
+
+function exportData() {
+  const stamp = localDateKey();
+  let blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `TIAR_Restaurant_Full_Backup_${stamp}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(input) {
+  let file = input.files && input.files[0];
+  if (!file) return;
+  let reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      let parsed = JSON.parse(ev.target.result);
+      if (parsed && parsed.products && parsed.orders) {
+        db = parsed;
+        save(true);
+        render();
+        alert('Full backup restored & synced successfully!');
+      } else {
+        alert('Invalid backup structure.');
+      }
+    } catch (e) {
+      alert('Invalid backup file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= PRINTING (INCLUDES ITEM NOTES & COMPLETE ORDER NOTE) ================= */
+function printDocument(title, body, auto) {
+  let w = window.open('', '_blank', 'width=900,height=700');
+  if (!w) return;
+  let report = String(title).startsWith('Daily Sales Report');
+  w.document.write(`<!doctype html><html><head><title>${title}</title><style>
+    body{font:13px Arial,sans-serif;color:#111;padding:16px;max-width:${report ? '980px' : '330px'};margin:auto}
+    h2,h3,h4{text-align:center;margin:4px 0}
+    p{margin:4px 0}
+    .line{border-top:1px dashed #333;margin:9px 0}
+    .item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #ccc}
+    .note{font-size:11px;font-style:italic;padding-bottom:4px}
+    .small{font-size:11px;color:#444;text-align:center}
+    table{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0}
+    th,td{text-align:left;padding:6px 5px;border-bottom:1px solid #ccc}
+    th{background:#f3f4f6}
+    @media print{@page{size:${report ? 'A4' : '80mm auto'};margin:${report ? '12mm' : '4mm'}}body{padding:0;width:${report ? '100%' : '72mm'};max-width:none}}
+  </style></head><body>${body}<script>window.onload=()=>{${auto ? 'window.print();' : ''}};<\/script></body></html>`);
+  w.document.close();
+}
+
+function kitchenPrint(o, auto = false) {
+  let restName = (db.settings && db.settings.name) || 'TIAR Restaurant';
+  let rows = o.items.map(x => `
+    <div class="item"><b>${esc(x.name)}</b><strong>× ${x.qty}</strong></div>
+    ${x.note ? `<div class="note">Note: ${esc(x.note)}</div>` : ''}
+  `).join('');
+  printDocument('Kitchen Ticket #' + o.id, `
+    <h2>${esc(restName.toUpperCase())}</h2>
+    <p class="small">KITCHEN ORDER TICKET</p>
+    <div class="line"></div>
+    <p><b>Order #${o.id}</b> (${esc(o.type)})</p>
+    ${o.customerName ? `<p>Customer: <b>${esc(o.customerName)}</b></p>` : ''}
+    <p>Taker: ${esc(o.takenBy || 'System')} (${esc(o.device || 'Web')})</p>
+    <p>Time: ${esc(o.time)}</p>
+    <div class="line"></div>
+    ${rows}
+    ${o.orderNote ? `<div class="line"></div><p><b>ORDER NOTE:</b> ${esc(o.orderNote)}</p>` : ''}
+    <div class="line"></div>
+    <p class="small">PREPARE ORDER</p>
+  `, auto);
+}
+
+function billPrint(i) {
+  let o = db.orders[i];
+  let restName = (db.settings && db.settings.name) || 'TIAR Restaurant';
+  let rows = (o.items || []).map(x => `
+    <div class="item"><span>${esc(x.name)} × ${x.qty}</span><b>${money((x.price || 0) * x.qty)}</b></div>
+    ${x.note ? `<div class="note">Note: ${esc(x.note)}</div>` : ''}
+  `).join('');
+  let paid = isPaid(o);
+  printDocument('Customer Bill #' + o.id, `
+    <h2>${esc(restName.toUpperCase())}</h2>
+    <p class="small">Customer Receipt</p>
+    <div class="line"></div>
+    <p><b>Order #${o.id}</b> · ${esc(o.type)}</p>
+    ${o.customerName ? `<p>Customer: <b>${esc(o.customerName)}</b></p>` : ''}
+    ${o.customerPhone ? `<p>Mobile: ${esc(o.customerPhone)}</p>` : ''}
+    <p>Date: ${esc(o.date)} &nbsp; Time: ${esc(o.time)}</p>
+    <div class="line"></div>
+    ${rows}
+    ${o.orderNote ? `<div class="line"></div><p><b>Order Note:</b> ${esc(o.orderNote)}</p>` : ''}
+    <div class="line"></div>
+    <div class="item" style="font-size:15px"><b>TOTAL</b><b>${money(o.total)}</b></div>
+    <p><b>Status:</b> ${paid ? 'PAID (' + esc(o.paymentMethod || o.payment) + ')' : 'PENDING PAYMENT'}</p>
+    <div class="line"></div>
+    <p class="small">Thank you for dining with ${esc(restName)}!</p>
+  `, false);
+}
+</script>
+</body>
+</html>
